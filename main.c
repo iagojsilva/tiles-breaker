@@ -11,6 +11,7 @@ typedef struct {
 
 typedef struct {
     int x, y, width, height;
+    bool hit;
 } tile;
 
 typedef struct {
@@ -32,6 +33,7 @@ void SetTiles(tile tiles[]){
             t.y = y;
             t.width = width;
             t.height = height;
+            t.hit = false;
             tiles[index] = t;
             x = x + width + spacing; 
             index++;
@@ -73,6 +75,9 @@ void DrawElementBall(ball b){
 void DrawElementTiles(tile tiles[], size_t size){
     for (int i = 0; i <= size; i++) {
         tile t = tiles[i];
+        if (t.hit == true) {
+            continue;
+        }
         DrawRectangle(t.x, t.y, t.width, t.height, BLUE);
     }
 }
@@ -89,18 +94,48 @@ void BallMove(ball *b) {
     b->y = b->y + (b->speed*b->dy);
 }
 
-int CheckColision(ball *b, paddle p) {
-
-    int ballEdgeX = b->x + b->radius;
-    int ballEdgeY = b->y + b->radius;
+bool isPaddleColision(ball b, paddle p) {
+    int ballEdgeX = b.x + b.radius;
+    int ballEdgeY = b.y + b.radius;
 
     if (
             ballEdgeX >= p.x && ballEdgeX <= p.x+p.width &&
             ballEdgeY >= p.y && ballEdgeY <= p.y+p.height
        )
     {
-        printf("paddleX: %d, paddleY: %d, circleX: %d, circleY: %d\n", p.x, p.y, b->x, b->y);
+        printf("paddleX: %d, paddleY: %d, circleX: %d, circleY: %d\n", p.x, p.y, b.x, b.y);
+        return true;
+    }
+    return false;
+}
+
+bool isTileColision(ball b, tile t) {
+    int ballEdgeX = b.x + b.radius;
+    int ballEdgeY = b.y + b.radius;
+
+    if (
+            ballEdgeX >= t.x && ballEdgeX <= t.x+t.width &&
+            ballEdgeY >= t.y && ballEdgeY <= t.y+t.height
+       )
+    {
+        printf("tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
+        return true;
+    }
+    return false;
+}
+
+int CheckColision(ball *b, paddle p, tile tiles[], size_t size) {
+    if (isPaddleColision(*b, p)){
         b->dy = -1;
+    }
+
+    for (int i = 0; i <= size; i++){
+        tile t = tiles[i];
+        if (isTileColision(*b, t) && t.hit == false){
+            b->dy = 1;
+            t.hit = true;
+            tiles[i] = t;
+        }
     }
 }
 
@@ -126,7 +161,7 @@ int main(){
             DrawElementBall(b);
             ListenMouse(&p, GetMouseX());
             BallMove(&b);
-            CheckColision(&b, p);
+            CheckColision(&b, p, tiles, tilesAmount);
         EndDrawing();
     }    
     CloseWindow();
