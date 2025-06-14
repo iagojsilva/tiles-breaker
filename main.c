@@ -94,7 +94,7 @@ void BallMove(ball *b) {
     b->y = b->y + (b->speed*b->dy);
 }
 
-bool isPaddleColision(ball b, paddle p) {
+bool isPaddleCollision(ball b, paddle p) {
     int ballEdgeX = b.x + b.radius;
     int ballEdgeY = b.y + b.radius;
 
@@ -109,7 +109,7 @@ bool isPaddleColision(ball b, paddle p) {
     return false;
 }
 
-bool isTileColision(ball b, tile t) {
+bool isTileCollision(ball b, tile t) {
     int ballEdgeX = b.x + b.radius;
     int ballEdgeY = b.y + b.radius;
 
@@ -124,14 +124,14 @@ bool isTileColision(ball b, tile t) {
     return false;
 }
 
-int CheckColision(ball *b, paddle p, tile tiles[], size_t size) {
-    if (isPaddleColision(*b, p)){
+int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
+    if (isPaddleCollision(*b, p)){
         b->dy = -1;
     }
 
     for (int i = 0; i <= size; i++){
         tile t = tiles[i];
-        if (isTileColision(*b, t) && t.hit == false){
+        if (isTileCollision(*b, t) && t.hit == false){
             b->dy = 1;
             t.hit = true;
             tiles[i] = t;
@@ -161,7 +161,7 @@ int main(){
             DrawElementBall(b);
             ListenMouse(&p, GetMouseX());
             BallMove(&b);
-            CheckColision(&b, p, tiles, tilesAmount);
+            CheckCollision(&b, p, tiles, tilesAmount);
         EndDrawing();
     }    
     CloseWindow();
