@@ -133,6 +133,7 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
         tile t = tiles[i];
         if (isTileCollision(*b, t) && t.hit == false){
             b->dy = 1;
+            b->speed = b->speed + 1;
             t.hit = true;
             tiles[i] = t;
         }
