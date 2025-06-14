@@ -1,19 +1,23 @@
 #include <stdio.h>
+#include <unistd.h>
 #include <raylib.h>
 
 int windowWidth = 800;
 int windowHeight = 600;
 
-typedef enum {
-    Tile, Paddle
-} elementType;
+typedef struct {
+    int radius, x, y, speed, dy;
+} ball;
 
 typedef struct {
-  elementType type;
-  int x, y, width, height;
-} element; 
+    int x, y, width, height;
+} tile;
 
-void SetTiles(element elements[]){
+typedef struct {
+    int x, y, width, height;
+} paddle;
+
+void SetTiles(tile tiles[]){
     int spacing = 10;
     int x = 20;
     int y = 10;
@@ -23,13 +27,12 @@ void SetTiles(element elements[]){
     int index = 0;
     while (height <= tilesArea - y){
         while (width <= windowWidth - x) {
-            element el;
-            el.x = x;
-            el.y = y;
-            el.width = width;
-            el.height = height;
-            el.type = Tile;
-            elements[index] = el;
+            tile t;
+            t.x = x;
+            t.y = y;
+            t.width = width;
+            t.height = height;
+            tiles[index] = t;
             x = x + width + spacing; 
             index++;
         }
@@ -39,76 +42,91 @@ void SetTiles(element elements[]){
     return;
 }
 
-void drawBall(){
+void SetBall(ball *b){
+    int radius = 8;
+    int speed = 2;
+    int dy = 1;
+    int x = (windowWidth / 2) - radius;
+    int y = (windowHeight / 2) - radius;
+    b->x = x;
+    b->y = y;
+    b->radius = radius;
+    b->speed = speed;
+    b->dy = dy;
+}
+
+void SetPaddle(paddle *p){
     int width = 80;
     int height = 20;
     int x = (windowWidth / 2) - (width / 2);
     int y = windowHeight - 50;
-    DrawRectangle(x, y, width, height, LIGHTGRAY);
+    p->x = x;
+    p->y = y;
+    p->width = width;
+    p->height = height;
 }
 
-void SetPaddle(element elements[], int index){
-    int width = 80;
-    int height = 20;
-    int x = (windowWidth / 2) - (width / 2);
-    int y = windowHeight - 50;
-    element el;
-    el.x = x;
-    el.y = y;
-    el.width = width;
-    el.height = height;
-    el.type = Paddle;
-    elements[index] = el;
+void DrawElementBall(ball b){
+    DrawCircle(b.x, b.y, b.radius, MAROON);
 }
 
-void watchHanger(){
-    int mouseX = 0;
-
-    for(;;) {
-        mouseX = GetMouseX();
-    }
-}
-
-void drawElements(element el[], size_t size){
+void DrawElementTiles(tile tiles[], size_t size){
     for (int i = 0; i <= size; i++) {
-        switch (el[i].type) {
-            case Tile: 
-                DrawRectangle(el[i].x, el[i].y, el[i].width, el[i].height, LIGHTGRAY);
-            case Paddle: 
-                DrawRectangle(el[i].x, el[i].y, el[i].width, el[i].height, LIGHTGRAY);
-        }
+        tile t = tiles[i];
+        DrawRectangle(t.x, t.y, t.width, t.height, BLUE);
     }
 }
 
-void printArray(element elements[], size_t size) {
-    printf("Array Size: %zu\n", size);
+void DrawElementPaddle(paddle p){
+    DrawRectangle(p.x, p.y, p.width, p.height, BEIGE);
+}
 
-    for(int i = 0; i <= size; i++) {
-        printf("Type: %d, ", elements[i].type);
-        printf("Width: %d, ", elements[i].width);
-        printf("Height: %d, ", elements[i].height);
-        printf("X: %d, ", elements[i].x);
-        printf("Y: %d\n", elements[i].y);
+void ListenMouse(paddle *p, int mouseX){
+    p->x = mouseX;
+}
+
+void BallMove(ball *b) {
+    b->y = b->y + (b->speed*b->dy);
+}
+
+int CheckColision(ball *b, paddle p) {
+
+    int ballEdgeX = b->x + b->radius;
+    int ballEdgeY = b->y + b->radius;
+
+    if (
+            ballEdgeX >= p.x && ballEdgeX <= p.x+p.width &&
+            ballEdgeY >= p.y && ballEdgeY <= p.y+p.height
+       )
+    {
+        printf("paddleX: %d, paddleY: %d, circleX: %d, circleY: %d\n", p.x, p.y, b->x, b->y);
+        b->dy = -1;
     }
 }
 
 int main(){
     InitWindow(windowWidth, windowHeight, "Tile Breaker");
 
-    int tiles = 65;
-    int paddle = 1;
-    int qtd = 65 + 1;
-    element elements[qtd]; 
-    SetTiles(elements);
-    SetPaddle(elements, tiles+paddle);
+    int tilesAmount = 66;
+    tile tiles[tilesAmount]; 
+    SetTiles(tiles);
 
-    size_t size = sizeof(elements) / sizeof(elements[0]);
-    printArray(elements, size);
+    paddle p;
+    SetPaddle(&p);
+
+    ball b;
+    SetBall(&b);
 
     while(!WindowShouldClose()){
+        usleep(16.666 * 1000);
         BeginDrawing();
             ClearBackground(RAYWHITE);
-            drawElements(elements, size);
+            DrawElementTiles(tiles, tilesAmount);
+            DrawElementPaddle(p);
+            DrawElementBall(b);
+            ListenMouse(&p, GetMouseX());
+            BallMove(&b);
+            CheckColision(&b, p);
         EndDrawing();
     }    
     CloseWindow();
