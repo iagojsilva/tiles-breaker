@@ -6,7 +6,7 @@ int windowWidth = 800;
 int windowHeight = 600;
 
 typedef struct {
-    int radius, x, y, speed, dy;
+    int radius, x, y, speedX, speedY, dy, dx;
 } ball;
 
 typedef struct {
@@ -47,14 +47,15 @@ void SetTiles(tile tiles[]){
 void SetBall(ball *b){
     int radius = 8;
     int speed = 2;
-    int dy = 1;
     int x = (windowWidth / 2) - radius;
     int y = (windowHeight / 2) - radius;
     b->x = x;
     b->y = y;
     b->radius = radius;
-    b->speed = speed;
-    b->dy = dy;
+    b->speedY = speed;
+    b->speedX = 0;
+    b->dy = 1;
+    b->dx = 1;
 }
 
 void SetPaddle(paddle *p){
@@ -91,7 +92,8 @@ void ListenMouse(paddle *p, int mouseX){
 }
 
 void BallMove(ball *b) {
-    b->y = b->y + (b->speed*b->dy);
+    b->y = b->y + (b->speedY*b->dy);
+    b->x = b->x + (b->speedX*b->dx);
 }
 
 bool isPaddleCollision(ball b, paddle p) {
@@ -124,18 +126,74 @@ bool isTileCollision(ball b, tile t) {
     return false;
 }
 
+
+bool isBorderCollision(ball b) {
+    int ballEdgeX = b.x + b.radius;
+    int ballEdgeY = b.y + b.radius;
+
+    if (
+            (ballEdgeX >= windowWidth || ballEdgeX <= 0) ||
+            (ballEdgeY >= windowHeight)
+       )
+    {
+        printf("circleX: %d, circleY: %d\n", b.x, b.y);
+        return true;
+    }
+    return false;
+}
+
+int min(int a, int b) {
+    if (a > b) {
+        return b; 
+    }
+    return a;
+}
+
 int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
+    // Check for collision with the paddle
     if (isPaddleCollision(*b, p)){
+        int paddleHit = (b->x + b->radius) - p.x;
+        printf("paddleHit: %d\n", paddleHit);
+        if (paddleHit > 35 && paddleHit < 40){
+            b->dx = -1;
+        }
+        else if (paddleHit < p.width/2) {
+            b->dx = -1;
+            b->speedX = paddleHit *.1;
+        } else {
+            b->dx = 1;
+            b->speedX = min(paddleHit *.1, 3);
+        }
         b->dy = -1;
     }
 
+    // Check for collision with the tiles
     for (int i = 0; i <= size; i++){
         tile t = tiles[i];
         if (isTileCollision(*b, t) && t.hit == false){
             b->dy = 1;
-            b->speed = b->speed + 1;
+            if (b->speedY <= 5){
+                b->speedY = b->speedY + 1;
+            }
             t.hit = true;
             tiles[i] = t;
+        }
+    }
+
+    // Check for collision with the border
+    if (isBorderCollision(*b)){
+        int ballEdgeX = b->x + b->radius;
+        int ballEdgeY = b->y + b->radius;
+        if (ballEdgeX >= windowWidth || ballEdgeX <= 0) {
+           b->dx = b->dx * -1;
+           printf("dx: %d\n", b->dx);
+        }
+        if (ballEdgeY >= windowHeight) {
+            printf("game over");
+            exit(0);
+        }
+        if (ballEdgeY <= 0) {
+           b->dy = b->dy * -1;
         }
     }
 }
