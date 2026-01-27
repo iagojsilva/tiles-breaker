@@ -5,6 +5,9 @@
 
 int playableAreaWidth = 800;
 int playableAreaHeight = 600;
+int centerX;
+int centerY;
+
 Texture2D texture;
 
 typedef struct {
@@ -75,10 +78,9 @@ void DrawElementBall(ball b){
 
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 57, 136, 8, 8 };
-    Rectangle dest = { b.x, b.y, b.radius*2, b.radius*2 };
+    Rectangle dest = { (b.x + centerX), (b.y + centerY), b.radius*2, b.radius*2 };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
-    // DrawCircle(b.x, b.y, b.radius, MAROON);
 }
 
 void DrawElementTiles(tile tiles[], size_t size){
@@ -90,20 +92,18 @@ void DrawElementTiles(tile tiles[], size_t size){
 
         Vector2   pos    = { 0, 0 };
         Rectangle source = { 8, 108, 32, 16 };
-        Rectangle dest = { t.x, t.y, t.width, t.height };
+        Rectangle dest = { (t.x + centerX), (t.y + centerY), t.width, t.height };
 
         DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
-        // DrawRectangle(t.x, t.y, t.width, t.height, BLUE);
     }
 }
 
 void DrawElementPaddle(paddle p){
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 47, 112, 64, 16 };
-    Rectangle dest = { p.x, p.y, p.width, p.height };
+    Rectangle dest = { (p.x + centerX), (p.y + centerY), p.width, p.height };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
-    // DrawRectangle(p.x, p.y, p.width, p.height, BEIGE);
 }
 
 void ListenMouse(paddle *p, int mouseX){
@@ -218,13 +218,17 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
 }
 
 int main(){
-    InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
+    InitWindow(0, 0, "Tile Breaker");
+    ToggleFullscreen();
 
-    InitAudioDevice();              // Initialize audio device
+    centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
+    centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
 
-    Music music = LoadMusicStream("night_night.ogg");                    // Load music stream from file
+    InitAudioDevice();
+
+    Music music = LoadMusicStream("night_night.ogg");
     SetMusicVolume(music, 1);
-    PlayMusicStream(music);                              // Start music playing
+    PlayMusicStream(music);
 
     const char *fileName = "breakout_pieces.png";
     
@@ -235,7 +239,7 @@ int main(){
     SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 0, 0, 640, 320 };
-    Rectangle dest = { 0, 0, playableAreaWidth, playableAreaHeight };
+    Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
 
     int tilesAmount = 66;
     tile tiles[tilesAmount]; 
