@@ -249,6 +249,7 @@ int main(){
 
     while(!WindowShouldClose()){
         usleep(16.666 * 1000);
+        HideCursor();
         BeginDrawing();
         UpdateMusicStream(music);
             ClearBackground(RAYWHITE);
