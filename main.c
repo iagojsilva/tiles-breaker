@@ -152,7 +152,8 @@ bool isBorderCollision(ball b) {
 
     if (
             (ballEdgeX >= playableAreaWidth|| ballEdgeX <= 0) ||
-            (ballEdgeY >= playableAreaHeight)
+            (ballEdgeY >= playableAreaHeight) ||
+            (ballEdgeY <= 0)
        )
     {
         printf("circleX: %d, circleY: %d\n", b.x, b.y);
