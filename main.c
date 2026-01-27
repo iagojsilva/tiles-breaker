@@ -204,27 +204,26 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
     if (isBorderCollision(*b)){
         int ballEdgeX = b->x + b->radius;
         int ballEdgeY = b->y + b->radius;
-        if (ballEdgeX >= playableAreaWidth|| ballEdgeX <= 0) {
+        if (ballEdgeX >= playableAreaWidth || ballEdgeX <= 0) {
            b->dx = b->dx * -1;
            printf("dx: %d\n", b->dx);
         }
         if (ballEdgeY >= playableAreaHeight) {
-            printf("game over");
+            printf("game over\n");
             exit(0);
         }
         if (ballEdgeY <= 0) {
            b->dy = b->dy * -1;
+           printf("dy: %d\n", b->dx);
+           printf("out of the screen\n");
         }
     }
 }
 
 int main(){
     InitWindow(0, 0, "Tile Breaker");
+
     ToggleFullscreen();
-
-    centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
-    centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
-
     InitAudioDevice();
 
     Music music = LoadMusicStream("night_night.ogg");
@@ -232,12 +231,15 @@ int main(){
     PlayMusicStream(music);
 
     const char *fileName = "breakout_pieces.png";
-    
     texture = LoadTexture(fileName);
     SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
-                                                        //
+
     Texture2D bgtexture = LoadTexture("background.jpg");
     SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+
+    centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
+    centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
+
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 0, 0, 640, 320 };
     Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
@@ -256,7 +258,7 @@ int main(){
         usleep(16.666 * 1000);
         HideCursor();
         BeginDrawing();
-        UpdateMusicStream(music);
+            UpdateMusicStream(music);
             ClearBackground(RAYWHITE);
             DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .8));
             DrawElementTiles(tiles, tilesAmount);
