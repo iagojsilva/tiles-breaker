@@ -3,8 +3,8 @@
 #include <unistd.h>
 #include <raylib.h>
 
-int windowWidth = 800;
-int windowHeight = 600;
+int playableAreaWidth = 800;
+int playableAreaHeight = 600;
 Texture2D texture;
 
 typedef struct {
@@ -26,10 +26,10 @@ void SetTiles(tile tiles[]){
     int y = 10;
     int width = 60;
     int height = 20;
-    int tilesArea = windowHeight - 400;
+    int tilesArea = playableAreaHeight - 400;
     int index = 0;
     while (height <= tilesArea - y){
-        while (width <= windowWidth - x) {
+        while (width <= playableAreaWidth- x) {
             tile t;
             t.x = x;
             t.y = y;
@@ -49,8 +49,8 @@ void SetTiles(tile tiles[]){
 void SetBall(ball *b){
     int radius = 8;
     int speed = 2;
-    int x = (windowWidth / 2) - radius;
-    int y = (windowHeight / 2) - radius;
+    int x = (playableAreaWidth/ 2) - radius;
+    int y = (playableAreaHeight / 2) - radius;
     b->x = x;
     b->y = y;
     b->radius = radius;
@@ -63,8 +63,8 @@ void SetBall(ball *b){
 void SetPaddle(paddle *p){
     int width = 80;
     int height = 20;
-    int x = (windowWidth / 2) - (width / 2);
-    int y = windowHeight - 50;
+    int x = (playableAreaWidth/ 2) - (width / 2);
+    int y = playableAreaHeight - 50;
     p->x = x;
     p->y = y;
     p->width = width;
@@ -151,8 +151,8 @@ bool isBorderCollision(ball b) {
     int ballEdgeY = b.y + b.radius;
 
     if (
-            (ballEdgeX >= windowWidth || ballEdgeX <= 0) ||
-            (ballEdgeY >= windowHeight)
+            (ballEdgeX >= playableAreaWidth|| ballEdgeX <= 0) ||
+            (ballEdgeY >= playableAreaHeight)
        )
     {
         printf("circleX: %d, circleY: %d\n", b.x, b.y);
@@ -203,11 +203,11 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
     if (isBorderCollision(*b)){
         int ballEdgeX = b->x + b->radius;
         int ballEdgeY = b->y + b->radius;
-        if (ballEdgeX >= windowWidth || ballEdgeX <= 0) {
+        if (ballEdgeX >= playableAreaWidth|| ballEdgeX <= 0) {
            b->dx = b->dx * -1;
            printf("dx: %d\n", b->dx);
         }
-        if (ballEdgeY >= windowHeight) {
+        if (ballEdgeY >= playableAreaHeight) {
             printf("game over");
             exit(0);
         }
@@ -218,7 +218,7 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
 }
 
 int main(){
-    InitWindow(windowWidth, windowHeight, "Tile Breaker");
+    InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
 
     InitAudioDevice();              // Initialize audio device
 
@@ -235,7 +235,7 @@ int main(){
     SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 0, 0, 640, 320 };
-    Rectangle dest = { 0, 0, windowWidth, windowHeight };
+    Rectangle dest = { 0, 0, playableAreaWidth, playableAreaHeight };
 
     int tilesAmount = 66;
     tile tiles[tilesAmount]; 
