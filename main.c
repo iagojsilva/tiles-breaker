@@ -107,6 +107,13 @@ void DrawElementPaddle(paddle p){
 }
 
 void ListenMouse(paddle *p, int mouseX){
+    // Don't allow paddle to go out the playable area.
+    // No need to check for the left side because the playableArea already prevents that
+    int limit = playableAreaWidth - p->width;
+    if (mouseX > limit) {
+        p->x = limit;
+        return;
+    };
     p->x = mouseX;
 }
 
