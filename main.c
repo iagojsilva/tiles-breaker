@@ -51,7 +51,7 @@ void SetTiles(tile tiles[]){
 
 void SetBall(ball *b){
     int radius = 8;
-    int speed = 2;
+    int speed = 3;
     int x = (playableAreaWidth/ 2) - radius;
     int y = (playableAreaHeight / 2) - radius;
     b->x = x;
@@ -192,7 +192,7 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
         tile t = tiles[i];
         if (isTileCollision(*b, t) && t.hit == false){
             b->dy = 1;
-            if (b->speedY <= 5){
+            if (b->speedY <= 4){
                 b->speedY = b->speedY + 1;
             }
             t.hit = true;
@@ -259,7 +259,7 @@ int main(){
         HideCursor();
         BeginDrawing();
             UpdateMusicStream(music);
-            ClearBackground(RAYWHITE);
+            ClearBackground(GRAY);
             DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .8));
             DrawElementTiles(tiles, tilesAmount);
             DrawElementPaddle(p);
