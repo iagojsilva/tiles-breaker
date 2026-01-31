@@ -118,9 +118,26 @@ void ListenMouse(paddle *p, int mouseX){
 }
 
 void BallMove(ball *b) {
-    b->y = b->y + (b->speedY*b->dy);
-    b->x = b->x + (b->speedX*b->dx);
-}
+    int y = b->y + (b->speedY*b->dy);
+    int x = b->x + (b->speedX*b->dx);
+    int d = b->radius*2;
+    // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
+    if (y < 0) {
+        b->y = 0;
+        b->dy = b->dy * -1;
+    } else {
+        b->y = y;
+    }
+    if (x > (playableAreaWidth - d)) {
+        b->x = playableAreaWidth - d;
+        b->dx = b->dx * -1;
+    } else if (x < 0) {
+        b->x = 0;
+        b->dx = b->dx * -1;
+    } else {
+        b->x = x;
+    }
+    }
 
 bool isPaddleCollision(ball b, paddle p) {
     int ballEdgeX = b.x + b.radius;
@@ -204,25 +221,6 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
             }
             t.hit = true;
             tiles[i] = t;
-        }
-    }
-
-    // Check for collision with the border
-    if (isBorderCollision(*b)){
-        int ballEdgeX = b->x + b->radius;
-        int ballEdgeY = b->y + b->radius;
-        if (ballEdgeX >= playableAreaWidth || ballEdgeX <= 0) {
-           b->dx = b->dx * -1;
-           printf("dx: %d\n", b->dx);
-        }
-        if (ballEdgeY >= playableAreaHeight) {
-            printf("game over\n");
-            exit(0);
-        }
-        if (ballEdgeY <= 0) {
-           b->dy = b->dy * -1;
-           printf("dy: %d\n", b->dx);
-           printf("out of the screen\n");
         }
     }
 }
