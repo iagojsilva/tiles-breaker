@@ -158,8 +158,8 @@ bool isPaddleCollision(ball b, paddle p) {
 }
 
 bool isTileCollision(ball b, tile t) {
-    int ballEdgeX = b.x + b.radius;
-    int ballEdgeY = b.y + b.radius;
+    int ballEdgeX = b.x;
+    int ballEdgeY = b.y;
 
     if (
             ballEdgeX >= t.x && ballEdgeX <= t.x+t.width &&
@@ -199,7 +199,7 @@ int min(int a, int b) {
 int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
     // Check for collision with the paddle
     if (isPaddleCollision(*b, p)){
-        int paddleHit = (b->x + b->radius) - p.x;
+        int paddleHit = (b->x + b->radius*2) - p.x;
         printf("paddleHit: %d\n", paddleHit);
         if (paddleHit > 35 && paddleHit < 40){
             b->dx = -1;
