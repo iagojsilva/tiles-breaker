@@ -122,7 +122,10 @@ void BallMove(ball *b) {
     int x = b->x + (b->speedX*b->dx);
     int d = b->radius*2;
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
-    if (y < 0) {
+    if (y >= playableAreaHeight - d) {
+        printf("game over\n");
+        exit(1);
+    } if (y < 0) {
         b->y = 0;
         b->dy = b->dy * -1;
     } else {
