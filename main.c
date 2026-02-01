@@ -31,6 +31,14 @@ typedef struct {
     int x, y, width, height;
 } paddle;
 
+int reverse_direction_ball_x(ball *b) {
+   b->dx = b->dx * -1;
+}
+
+int reverse_direction_ball_y(ball *b) {
+   b->dy = b->dy * -1;
+}
+
 void SetTiles(tile tiles[]){
     int spacing = 10;
     int no_pieces_area_size = 250;
@@ -175,7 +183,24 @@ HitDirection isTileCollision(ball b, tile t) {
             ballEdgeY >= t.y && ballEdgeY <= t.y+t.height
        )
     {
-        printf("tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
+        // printf("hit: tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
+        if (t.y + t.height == ballEdgeY) {
+            printf("HIT_BOTTOM\n");
+            return HIT_BOTTOM;
+        };
+        if (t.y == ballEdgeY) {
+            printf("HIT_TOP\n");
+            return HIT_BOTTOM;
+        };
+        if (t.x == ballEdgeX && ballEdgeY > t.y) {
+            printf("HIT_LEFT\n");
+            return HIT_LEFT;
+        };
+        if (t.x + t.width == ballEdgeX && ballEdgeY > t.y) {
+            printf("HIT_RIGHT\n");
+            return HIT_RIGHT;
+        };
+        printf("unidentified hit\n");
         return HIT_TOP;
     }
     return HIT_NONE;
@@ -229,7 +254,23 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
         HitDirection hit_direction = isTileCollision(*b, t);
 
         if (hit_direction != 0 && t.hit == false){
-            b->dy = 1;
+            switch (hit_direction) {
+                case HIT_NONE:
+                    reverse_direction_ball_y(b);
+                    printf("hit none");
+                case HIT_LEFT:
+                    printf("hit left");
+                    reverse_direction_ball_x(b);
+                case HIT_RIGHT:
+                    reverse_direction_ball_x(b);
+                    printf("hit right");
+                case HIT_TOP:
+                    reverse_direction_ball_y(b);
+                    printf("hit top");
+                case HIT_BOTTOM:
+                    reverse_direction_ball_y(b);
+                    printf("hit bottom");
+            }
             if (b->speedY <= 4){
                 b->speedY = b->speedY + 1;
             }
