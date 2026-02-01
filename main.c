@@ -25,14 +25,15 @@ typedef struct {
 
 void SetTiles(tile tiles[]){
     int spacing = 10;
-    int x = 20;
-    int y = 10;
+    int no_pieces_area_size = 250;
+    int x = no_pieces_area_size;
+    int y = 80;
     int width = 60;
     int height = 20;
     int tilesArea = playableAreaHeight - 400;
     int index = 0;
     while (height <= tilesArea - y){
-        while (width <= playableAreaWidth- x) {
+        while (playableAreaWidth - x >= no_pieces_area_size) {
             tile t;
             t.x = x;
             t.y = y;
@@ -44,7 +45,7 @@ void SetTiles(tile tiles[]){
             index++;
         }
         y = y + height + spacing;
-        x = 20;
+        x = no_pieces_area_size;
     }
     return;
 }
