@@ -10,6 +10,14 @@ int centerY;
 
 Texture2D texture;
 
+typedef enum {
+    HIT_NONE,
+    HIT_LEFT,
+    HIT_RIGHT,
+    HIT_TOP,
+    HIT_BOTTOM
+} HitDirection;
+
 typedef struct {
     int radius, x, y, speedX, speedY, dy, dx;
 } ball;
@@ -158,7 +166,7 @@ bool isPaddleCollision(ball b, paddle p) {
     return false;
 }
 
-bool isTileCollision(ball b, tile t) {
+HitDirection isTileCollision(ball b, tile t) {
     int ballEdgeX = b.x;
     int ballEdgeY = b.y;
 
@@ -168,9 +176,9 @@ bool isTileCollision(ball b, tile t) {
        )
     {
         printf("tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
-        return true;
+        return HIT_TOP;
     }
-    return false;
+    return HIT_NONE;
 }
 
 
@@ -218,7 +226,9 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
     // Check for collision with the tiles
     for (int i = 0; i <= size; i++){
         tile t = tiles[i];
-        if (isTileCollision(*b, t) && t.hit == false){
+        HitDirection hit_direction = isTileCollision(*b, t);
+
+        if (hit_direction != 0 && t.hit == false){
             b->dy = 1;
             if (b->speedY <= 4){
                 b->speedY = b->speedY + 1;
