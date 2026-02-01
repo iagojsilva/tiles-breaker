@@ -4,7 +4,7 @@ run: main
 	./main
 
 main: main.c
-	gcc main.c -I/usr/local/include -L/usr/local/lib -lraylib -lm -o main
+	gcc -g -O0 main.c -I/usr/local/include -L/usr/local/lib -lraylib -lm -o main
 
 t: texture
 	./texture
