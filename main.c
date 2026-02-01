@@ -252,6 +252,7 @@ int main(){
     Rectangle source = { 0, 0, 640, 320 };
     Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
 
+    // TODO: Refactor this to be a dinamic array
     int tilesAmount = 66;
     tile tiles[tilesAmount]; 
     SetTiles(tiles);
