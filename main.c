@@ -2,11 +2,13 @@
 #include <stdlib.h>
 #include <unistd.h>
 #include <raylib.h>
+#include <assert.h>
 
 int playableAreaWidth = 800;
 int playableAreaHeight = 600;
 int centerX;
 int centerY;
+int tilesAmount = 21;
 
 Texture2D texture;
 
@@ -39,6 +41,17 @@ int reverse_direction_ball_y(ball *b) {
    b->dy = b->dy * -1;
 }
 
+void printTile(tile t) {
+    printf("x: %d, y: %d, width: %d, height: %d\n", t.x, t.y, t.width, t.height);
+}
+
+void printTiles(tile tiles[], int size) {
+    for (int i = 0; i < size; i++) {
+        printTile(tiles[i]);
+    }
+}
+
+
 void SetTiles(tile tiles[]){
     int spacing = 10;
     int no_pieces_area_size = 250;
@@ -63,6 +76,8 @@ void SetTiles(tile tiles[]){
         y = y + height + spacing;
         x = no_pieces_area_size;
     }
+    printf("index: %d\n", index);
+    assert(index+1 == tilesAmount);
     return;
 }
 
@@ -92,7 +107,6 @@ void SetPaddle(paddle *p){
 }
 
 void DrawElementBall(ball b){
-
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 57, 136, 8, 8 };
     Rectangle dest = { (b.x + centerX), (b.y + centerY), b.radius*2, b.radius*2 };
@@ -106,7 +120,6 @@ void DrawElementTiles(tile tiles[], size_t size){
         if (t.hit == true) {
             continue;
         }
-
         Vector2   pos    = { 0, 0 };
         Rectangle source = { 8, 108, 32, 16 };
         Rectangle dest = { (t.x + centerX), (t.y + centerY), t.width, t.height };
@@ -180,17 +193,19 @@ HitDirection isTileCollision(ball b, tile t) {
 
     if (
             ballEdgeX >= t.x && ballEdgeX <= t.x+t.width &&
-            ballEdgeY >= t.y && ballEdgeY <= t.y+t.height
+            ballEdgeY >= t.y && ballEdgeY <= t.y+t.height && t.hit == false
        )
     {
-        // printf("hit: tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
         if (t.y + t.height == ballEdgeY) {
             printf("HIT_BOTTOM\n");
             return HIT_BOTTOM;
         };
-        if (t.y == ballEdgeY) {
+
+        // TODO: + 5 shouldn't be needed if ballEdgeY == tile.Y
+        // Because the ball moves more than one pixel at time ballEdgeY == tile.Y is rare
+        if (ballEdgeY >= t.y && ballEdgeY <= t.y + 5) {
             printf("HIT_TOP\n");
-            return HIT_BOTTOM;
+            return HIT_TOP;
         };
         if (t.x == ballEdgeX && ballEdgeY > t.y) {
             printf("HIT_LEFT\n");
@@ -200,9 +215,12 @@ HitDirection isTileCollision(ball b, tile t) {
             printf("HIT_RIGHT\n");
             return HIT_RIGHT;
         };
-        printf("unidentified hit\n");
-        return HIT_TOP;
+        printf("------ unidentified hit ------\n");
+        printf("hit: tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
+        printf("------ unidentified hit ------\n");
+        return HIT_NONE;
     }
+    // printf("HIT_NONE\n");
     return HIT_NONE;
 }
 
@@ -256,20 +274,25 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
         if (hit_direction != 0 && t.hit == false){
             switch (hit_direction) {
                 case HIT_NONE:
+                    printf("hit none\n");
                     reverse_direction_ball_y(b);
-                    printf("hit none");
+                    break;
                 case HIT_LEFT:
-                    printf("hit left");
+                    printf("hit left\n");
                     reverse_direction_ball_x(b);
+                    break;
                 case HIT_RIGHT:
+                    printf("hit right\n");
                     reverse_direction_ball_x(b);
-                    printf("hit right");
+                    break;
                 case HIT_TOP:
+                    printf("hit top\n");
                     reverse_direction_ball_y(b);
-                    printf("hit top");
+                    break;
                 case HIT_BOTTOM:
+                    printf("hit bottom\n");
                     reverse_direction_ball_y(b);
-                    printf("hit bottom");
+                    break;
             }
             if (b->speedY <= 4){
                 b->speedY = b->speedY + 1;
@@ -305,9 +328,10 @@ int main(){
     Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
 
     // TODO: Refactor this to be a dinamic array
-    int tilesAmount = 66;
     tile tiles[tilesAmount]; 
     SetTiles(tiles);
+
+    printTiles(tiles, tilesAmount);
 
     paddle p;
     SetPaddle(&p);
