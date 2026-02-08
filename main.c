@@ -340,7 +340,7 @@ int main(){
     SetBall(&b);
 
     while(!WindowShouldClose()){
-        usleep(16.666 * 1000);
+        SetTargetFPS(60);
         HideCursor();
         BeginDrawing();
             UpdateMusicStream(music);
