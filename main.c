@@ -287,8 +287,8 @@ int main(){
     InitAudioDevice();
 
     Music music = LoadMusicStream("night_night.ogg");
-    SetMusicVolume(music, 1);
-    PlayMusicStream(music);
+    // SetMusicVolume(music, 1);
+    // PlayMusicStream(music);
 
     const char *fileName = "breakout_pieces.png";
     texture = LoadTexture(fileName);
