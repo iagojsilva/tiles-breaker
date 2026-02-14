@@ -8,7 +8,6 @@ int playableAreaWidth = 800;
 int playableAreaHeight = 600;
 int centerX;
 int centerY;
-int tilesAmount = 21;
 
 Texture2D texture;
 
@@ -30,6 +29,12 @@ typedef struct {
 } tile;
 
 typedef struct {
+    tile *items;
+    size_t count;
+    size_t capacity;
+} Tiles;
+
+typedef struct {
     int x, y, width, height;
 } paddle;
 
@@ -45,14 +50,25 @@ void printTile(tile t) {
     printf("x: %d, y: %d, width: %d, height: %d\n", t.x, t.y, t.width, t.height);
 }
 
-void printTiles(tile tiles[], int size) {
-    for (int i = 0; i < size; i++) {
-        printTile(tiles[i]);
+void printTiles(Tiles ts) {
+    printf("printing tiles...\n");
+    printf("count: %ld\n", ts.count);
+    for (int i = 0; i < ts.count; i++) {
+        printTile(ts.items[i]);
     }
 }
 
+void da_append(Tiles *ts, tile t) {
+    if (ts->count >= ts->capacity) {
+        if (ts->capacity == 0) ts->capacity = 256;
+        else ts->capacity *= 2;
+        ts->items = realloc(ts->items, ts->capacity*sizeof(*ts->items));
+    }
+    ts->items[ts->count++] = t;
+}
 
-void SetTiles(tile tiles[]){
+
+void SetTiles(Tiles *ts){
     int spacing = 10;
     int no_pieces_area_size = 250;
     int x = no_pieces_area_size;
@@ -60,7 +76,6 @@ void SetTiles(tile tiles[]){
     int width = 60;
     int height = 20;
     int tilesArea = playableAreaHeight - 400;
-    int index = 0;
     while (height <= tilesArea - y){
         while (playableAreaWidth - x >= no_pieces_area_size) {
             tile t;
@@ -69,15 +84,13 @@ void SetTiles(tile tiles[]){
             t.width = width;
             t.height = height;
             t.hit = false;
-            tiles[index] = t;
+
+            da_append(ts, t);
             x = x + width + spacing; 
-            index++;
         }
         y = y + height + spacing;
         x = no_pieces_area_size;
     }
-    printf("index: %d\n", index);
-    assert(index+1 == tilesAmount);
     return;
 }
 
@@ -114,9 +127,10 @@ void DrawElementBall(ball b){
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
 }
 
-void DrawElementTiles(tile tiles[], size_t size){
-    for (int i = 0; i <= size; i++) {
-        tile t = tiles[i];
+void DrawElementTiles(Tiles ts){
+    assert(ts.count > 0);
+    for (int i = 0; i <= ts.count; i++) {
+        tile t = ts.items[i];
         if (t.hit == true) {
             continue;
         }
@@ -248,7 +262,7 @@ int min(int a, int b) {
     return a;
 }
 
-int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
+int CheckCollision(ball *b, paddle p, Tiles ts) {
     // Check for collision with the paddle
     if (isPaddleCollision(*b, p)){
         int paddleHit = (b->x + b->radius*2) - p.x;
@@ -267,8 +281,8 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
     }
 
     // Check for collision with the tiles
-    for (int i = 0; i <= size; i++){
-        tile t = tiles[i];
+    for (int i = 0; i <= ts.count; i++){
+        tile t = ts.items[i];
         HitDirection hit_direction = isTileCollision(*b, t);
 
         if (hit_direction != 0 && t.hit == false){
@@ -298,7 +312,7 @@ int CheckCollision(ball *b, paddle p, tile tiles[], size_t size) {
                 b->speedY = b->speedY + 1;
             }
             t.hit = true;
-            tiles[i] = t;
+            ts.items[i] = t;
         }
     }
 }
@@ -328,30 +342,29 @@ int main(){
     Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
 
     // TODO: Refactor this to be a dinamic array
-    tile tiles[tilesAmount]; 
-    SetTiles(tiles);
-
-    printTiles(tiles, tilesAmount);
+    Tiles tiles = {0};
+    SetTiles(&tiles);
+    printTiles(tiles);
 
     paddle p;
     SetPaddle(&p);
 
     ball b;
     SetBall(&b);
+    SetTargetFPS(60);
 
     while(!WindowShouldClose()){
-        SetTargetFPS(60);
         HideCursor();
         BeginDrawing();
             UpdateMusicStream(music);
             ClearBackground(GRAY);
             DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .8));
-            DrawElementTiles(tiles, tilesAmount);
+            DrawElementTiles(tiles);
             DrawElementPaddle(p);
             DrawElementBall(b);
             ListenMouse(&p, GetMouseX());
             BallMove(&b);
-            CheckCollision(&b, p, tiles, tilesAmount);
+            CheckCollision(&b, p, tiles);
         EndDrawing();
     }    
     CloseWindow();
