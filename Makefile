@@ -12,3 +12,9 @@ t: texture
 texture: texture.c
 	gcc texture.c -I/usr/local/include -L/usr/local/lib -lraylib -lm -o texture
 
+run-da: da
+	./da
+
+da: da.c
+	gcc da.c -o da
+
