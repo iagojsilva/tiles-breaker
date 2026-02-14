@@ -69,7 +69,7 @@ void da_append(Tiles *ts, tile t) {
 
 
 void SetTiles(Tiles *ts){
-    int spacing = 10;
+    int spacing = 20;
     int no_pieces_area_size = 250;
     int x = no_pieces_area_size;
     int y = 80;
@@ -79,12 +79,11 @@ void SetTiles(Tiles *ts){
     while (height <= tilesArea - y){
         while (playableAreaWidth - x >= no_pieces_area_size) {
             tile t;
-            t.x = x;
-            t.y = y;
+            t.x = x + centerX;
+            t.y = y + centerY;
             t.width = width;
             t.height = height;
             t.hit = false;
-
             da_append(ts, t);
             x = x + width + spacing; 
         }
@@ -96,11 +95,11 @@ void SetTiles(Tiles *ts){
 
 void SetBall(ball *b){
     int radius = 8;
-    int speed = 3;
+    int speed = 5;
     int x = (playableAreaWidth/ 2) - radius;
     int y = (playableAreaHeight / 2) - radius;
-    b->x = x;
-    b->y = y;
+    b->x = x + centerX;
+    b->y = y + centerY;
     b->radius = radius;
     b->speedY = speed;
     b->speedX = 0;
@@ -113,8 +112,8 @@ void SetPaddle(paddle *p){
     int height = 20;
     int x = (playableAreaWidth/ 2) - (width / 2);
     int y = playableAreaHeight - 50;
-    p->x = x;
-    p->y = y;
+    p->x = x + centerX;
+    p->y = y + centerY;
     p->width = width;
     p->height = height;
 }
@@ -122,7 +121,7 @@ void SetPaddle(paddle *p){
 void DrawElementBall(ball b){
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 57, 136, 8, 8 };
-    Rectangle dest = { (b.x + centerX), (b.y + centerY), b.radius*2, b.radius*2 };
+    Rectangle dest = { b.x, b.y, b.radius*2, b.radius*2 };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
 }
@@ -136,7 +135,7 @@ void DrawElementTiles(Tiles ts){
         }
         Vector2   pos    = { 0, 0 };
         Rectangle source = { 8, 108, 32, 16 };
-        Rectangle dest = { (t.x + centerX), (t.y + centerY), t.width, t.height };
+        Rectangle dest = { t.x, t.y, t.width, t.height };
 
         DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
     }
@@ -145,19 +144,12 @@ void DrawElementTiles(Tiles ts){
 void DrawElementPaddle(paddle p){
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 47, 112, 64, 16 };
-    Rectangle dest = { (p.x + centerX), (p.y + centerY), p.width, p.height };
+    Rectangle dest = { p.x, p.y, p.width, p.height };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
 }
 
 void ListenMouse(paddle *p, int mouseX){
-    // Don't allow paddle to go out the playable area.
-    // No need to check for the left side because the playableArea already prevents that
-    int limit = playableAreaWidth - p->width;
-    if (mouseX > limit) {
-        p->x = limit;
-        return;
-    };
     p->x = mouseX;
 }
 
@@ -165,26 +157,30 @@ void BallMove(ball *b) {
     int y = b->y + (b->speedY*b->dy);
     int x = b->x + (b->speedX*b->dx);
     int d = b->radius*2;
+    int finalAreaH = playableAreaHeight + centerY;
+    int finalAreaW = playableAreaWidth + centerX;
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
-    if (y >= playableAreaHeight - d) {
+    printf("centerY: %d, y: %d\n", centerY, y);
+    if (y >= finalAreaH - d) {
         printf("game over\n");
         exit(1);
-    } if (y < 0) {
-        b->y = 0;
+    } if (y < centerY) {
+        b->y = centerY;
         b->dy = b->dy * -1;
     } else {
         b->y = y;
     }
-    if (x > (playableAreaWidth - d)) {
-        b->x = playableAreaWidth - d;
+
+    if (x > (finalAreaW - d)) {
+        b->x = finalAreaW - d;
         b->dx = b->dx * -1;
-    } else if (x < 0) {
-        b->x = 0;
+    } else if (x < centerX) {
+        b->x = centerX;
         b->dx = b->dx * -1;
     } else {
         b->x = x;
     }
-    }
+}
 
 bool isPaddleCollision(ball b, paddle p) {
     int ballEdgeX = b.x + b.radius;
@@ -236,23 +232,6 @@ HitDirection isTileCollision(ball b, tile t) {
     }
     // printf("HIT_NONE\n");
     return HIT_NONE;
-}
-
-
-bool isBorderCollision(ball b) {
-    int ballEdgeX = b.x + b.radius;
-    int ballEdgeY = b.y + b.radius;
-
-    if (
-            (ballEdgeX >= playableAreaWidth|| ballEdgeX <= 0) ||
-            (ballEdgeY >= playableAreaHeight) ||
-            (ballEdgeY <= 0)
-       )
-    {
-        printf("circleX: %d, circleY: %d\n", b.x, b.y);
-        return true;
-    }
-    return false;
 }
 
 int min(int a, int b) {
@@ -352,9 +331,9 @@ int main(){
     ball b;
     SetBall(&b);
     SetTargetFPS(60);
+    HideCursor();
 
     while(!WindowShouldClose()){
-        HideCursor();
         BeginDrawing();
             UpdateMusicStream(music);
             ClearBackground(GRAY);
