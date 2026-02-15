@@ -8,6 +8,7 @@ int playableAreaWidth = 800;
 int playableAreaHeight = 600;
 int centerX;
 int centerY;
+bool gameStarted = false;
 
 Texture2D texture;
 
@@ -93,13 +94,14 @@ void SetTiles(Tiles *ts){
     return;
 }
 
-void SetBall(ball *b){
+void SetBall(ball *b, paddle p){
     int radius = 8;
     int speed = 7;
-    int x = (playableAreaWidth/ 2) - radius;
-    int y = (playableAreaHeight / 2) - radius;
-    b->x = x + centerX;
-    b->y = y + centerY;
+    int x = p.x + p.width/2;
+    // TODO: + 2 is need due to texture rendering issue (I believe)
+    int y = p.y - (radius * 2) + 2;
+    b->x = x;
+    b->y = y;
     b->radius = radius;
     b->speedY = speed;
     b->speedX = 0;
@@ -149,20 +151,29 @@ void DrawElementPaddle(paddle p){
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
 }
 
-void ListenMouse(paddle *p, int mouseX){
+void ListenMouse(paddle *p, ball *b, int mouseX){
     int playableAreaFinal = centerX + playableAreaWidth;
     if (mouseX >= playableAreaFinal - p->width) {
         p->x = playableAreaFinal - p->width;
         ShowCursor();
+        if (gameStarted == false) {
+            b->x = p->x + (p->width/2) - b->radius;
+        }
         return;
     }
     if (mouseX <= centerX) {
         ShowCursor();
         p->x = centerX;
+        if (gameStarted == false) {
+            b->x = centerX + (p->width/2) - b->radius;
+        }
         return;
     }
     HideCursor();
     p->x = mouseX;
+    if (gameStarted == false) {
+        b->x = mouseX + (p->width/2) - b->radius;
+    }
 }
 
 void BallMove(ball *b) {
@@ -341,7 +352,7 @@ int main(){
     SetPaddle(&p);
 
     ball b;
-    SetBall(&b);
+    SetBall(&b, p);
     SetTargetFPS(60);
     HideCursor();
 
@@ -353,9 +364,15 @@ int main(){
             DrawElementTiles(tiles);
             DrawElementPaddle(p);
             DrawElementBall(b);
-            ListenMouse(&p, GetMouseX());
-            BallMove(&b);
-            CheckCollision(&b, p, tiles);
+            ListenMouse(&p, &b, GetMouseX());
+            if (gameStarted == false) {
+                if (IsMouseButtonPressed(0)){
+                    gameStarted = true;
+                }
+            } else {
+                BallMove(&b);
+                CheckCollision(&b, p, tiles);
+            }
         EndDrawing();
     }    
     CloseWindow();
