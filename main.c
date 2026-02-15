@@ -110,7 +110,7 @@ void SetBall(ball *b, paddle p){
 }
 
 void SetPaddle(paddle *p){
-    int width = 80;
+    int width = 100;
     int height = 20;
     int x = (playableAreaWidth/ 2) - (width / 2);
     int y = playableAreaHeight - 50;
