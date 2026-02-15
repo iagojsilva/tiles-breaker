@@ -69,8 +69,8 @@ void da_append(Tiles *ts, tile t) {
 
 
 void SetTiles(Tiles *ts){
-    int spacing = 20;
-    int no_pieces_area_size = 250;
+    int spacing = 5;
+    int no_pieces_area_size = 150;
     int x = no_pieces_area_size;
     int y = 80;
     int width = 60;
@@ -95,7 +95,7 @@ void SetTiles(Tiles *ts){
 
 void SetBall(ball *b){
     int radius = 8;
-    int speed = 5;
+    int speed = 7;
     int x = (playableAreaWidth/ 2) - radius;
     int y = (playableAreaHeight / 2) - radius;
     b->x = x + centerX;
@@ -287,9 +287,9 @@ int CheckCollision(ball *b, paddle p, Tiles ts) {
                     reverse_direction_ball_y(b);
                     break;
             }
-            if (b->speedY <= 4){
-                b->speedY = b->speedY + 1;
-            }
+            // if (b->speedY <= 4){
+            //     b->speedY = b->speedY + 1;
+            // }
             t.hit = true;
             ts.items[i] = t;
         }
