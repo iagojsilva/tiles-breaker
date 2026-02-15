@@ -150,6 +150,18 @@ void DrawElementPaddle(paddle p){
 }
 
 void ListenMouse(paddle *p, int mouseX){
+    int playableAreaFinal = centerX + playableAreaWidth;
+    if (mouseX >= playableAreaFinal - p->width) {
+        p->x = playableAreaFinal - p->width;
+        ShowCursor();
+        return;
+    }
+    if (mouseX <= centerX) {
+        ShowCursor();
+        p->x = centerX;
+        return;
+    }
+    HideCursor();
     p->x = mouseX;
 }
 
