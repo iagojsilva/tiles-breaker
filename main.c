@@ -9,6 +9,7 @@ int playableAreaHeight = 600;
 int centerX;
 int centerY;
 bool gameStarted = false;
+bool piercing = false;
 
 Texture2D texture;
 
@@ -20,6 +21,28 @@ typedef enum {
     HIT_BOTTOM
 } HitDirection;
 
+typedef enum {
+    POWER_NONE,
+    POWER_PIERCING,
+} Power;
+
+typedef struct {
+    Power power;
+    bool gone;
+    int x;
+    int y;
+    int width;
+    int height;
+} DroppedPower;
+
+
+typedef struct {
+    DroppedPower *items;
+    size_t count;
+    size_t capacity;
+} Powers;
+
+
 typedef struct {
     int radius, x, y, speedX, speedY, dy, dx;
 } ball;
@@ -27,6 +50,7 @@ typedef struct {
 typedef struct {
     int x, y, width, height;
     bool hit;
+    Power power;
 } tile;
 
 typedef struct {
@@ -59,17 +83,30 @@ void printTiles(Tiles ts) {
     }
 }
 
-void da_append(Tiles *ts, tile t) {
-    if (ts->count >= ts->capacity) {
-        if (ts->capacity == 0) ts->capacity = 256;
-        else ts->capacity *= 2;
-        ts->items = realloc(ts->items, ts->capacity*sizeof(*ts->items));
-    }
-    ts->items[ts->count++] = t;
+#define da_append(ts, t)\
+    do { \
+        if (ts->count >= ts->capacity) {\
+            if (ts->capacity == 0) ts->capacity = 256;\
+            else ts->capacity *= 2;\
+            ts->items = realloc(ts->items, ts->capacity*sizeof(*ts->items));\
+        }\
+        ts->items[ts->count++] = t;\
+    } while(0);
+
+void drop_powers(Powers *ps, tile t) {
+    printf("dropping power\n");
+    DroppedPower power = {};
+    power.power = t.power;
+    power.width = 20;
+    power.height = 15;
+    power.x = t.x + ((t.width/2) - power.width/2);
+    power.y = t.y;
+    power.gone = false;
+    da_append(ps, power);
 }
 
 
-void SetTiles(Tiles *ts){
+void SetTiles(Tiles *ts, Powers *ps){
     int spacing = 5;
     int no_pieces_area_size = 150;
     int x = no_pieces_area_size;
@@ -85,6 +122,8 @@ void SetTiles(Tiles *ts){
             t.width = width;
             t.height = height;
             t.hit = false;
+            // TODO: Logic to distribute power to tiles;
+            t.power = POWER_PIERCING;
             da_append(ts, t);
             x = x + width + spacing; 
         }
@@ -126,6 +165,18 @@ void DrawElementBall(ball b){
     Rectangle dest = { b.x, b.y, b.radius*2, b.radius*2 };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
+}
+
+void DrawElementPower(Powers ps){
+    if (ps.count <= 0) return;
+    for (size_t i = 0; i <= ps.count; i++) {
+        DroppedPower power = ps.items[i];
+        if (power.gone) continue;
+        switch (power.power) {
+            case POWER_PIERCING:
+                DrawRectangle(power.x, power.y, power.width, power.height, BLACK);
+        }
+    }
 }
 
 void DrawElementTiles(Tiles ts){
@@ -176,6 +227,21 @@ void ListenMouse(paddle *p, ball *b, int mouseX){
     }
 }
 
+void PowerMove(Powers *ps) {
+    if (ps->count <= 0) return;
+    for (size_t i = 0; i <= ps->count; i++) {
+        DroppedPower power = ps->items[i];
+        if (power.gone) continue;
+        if (power.y > playableAreaHeight) {
+            power.gone = true;
+            ps->items[i] = power;
+            continue;
+        }
+        power.y += 4;
+        ps->items[i] = power;
+    }
+}
+
 void BallMove(ball *b) {
     int y = b->y + (b->speedY*b->dy);
     int x = b->x + (b->speedX*b->dx);
@@ -183,7 +249,6 @@ void BallMove(ball *b) {
     int finalAreaH = playableAreaHeight + centerY;
     int finalAreaW = playableAreaWidth + centerX;
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
-    printf("centerY: %d, y: %d\n", centerY, y);
     if (y >= finalAreaH - d) {
         printf("game over\n");
         exit(1);
@@ -220,6 +285,26 @@ bool isPaddleCollision(ball b, paddle p) {
     return false;
 }
 
+bool isPowerCollision(Powers *ps, paddle p) {
+    if (ps->count <= 0) return false;
+    bool collision = false;
+    for (size_t i = 0; i <= ps->count; i++) {
+        DroppedPower power = ps->items[i];
+        if (power.gone) {
+            // printf("power is gone\n");
+            continue;
+        };
+        printf("not, p.x: %d, p.y: %d, pa.x: %d, pa.y: %d\n", power.x, power.y, p.x, p.y);
+        if (power.x >= p.x && power.x <= p.x + p.width && power.y >= p.y && power.y <= p.y + p.height) {
+            printf("power collision happened, p.x: %d, p.y: %d, pa.x: %d, pa.y: %d\n", power.x, power.y, p.x, p.y);
+            power.gone = true;
+            collision = true;
+            ps->items[i] = power;
+        }
+    }
+    return collision;
+}
+
 HitDirection isTileCollision(ball b, tile t) {
     int ballEdgeX = b.x;
     int ballEdgeY = b.y;
@@ -248,9 +333,9 @@ HitDirection isTileCollision(ball b, tile t) {
             printf("HIT_RIGHT\n");
             return HIT_RIGHT;
         };
-        printf("------ unidentified hit ------\n");
-        printf("hit: tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
-        printf("------ unidentified hit ------\n");
+        // printf("------ unidentified hit ------\n");
+        // printf("hit: tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
+        // printf("------ unidentified hit ------\n");
         return HIT_NONE;
     }
     // printf("HIT_NONE\n");
@@ -264,7 +349,8 @@ int min(int a, int b) {
     return a;
 }
 
-int CheckCollision(ball *b, paddle p, Tiles ts) {
+
+int CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     // Check for collision with the paddle
     if (isPaddleCollision(*b, p)){
         int paddleHit = (b->x + b->radius*2) - p.x;
@@ -288,27 +374,32 @@ int CheckCollision(ball *b, paddle p, Tiles ts) {
         HitDirection hit_direction = isTileCollision(*b, t);
 
         if (hit_direction != 0 && t.hit == false){
-            switch (hit_direction) {
-                case HIT_NONE:
-                    printf("hit none\n");
-                    reverse_direction_ball_y(b);
-                    break;
-                case HIT_LEFT:
-                    printf("hit left\n");
-                    reverse_direction_ball_x(b);
-                    break;
-                case HIT_RIGHT:
-                    printf("hit right\n");
-                    reverse_direction_ball_x(b);
-                    break;
-                case HIT_TOP:
-                    printf("hit top\n");
-                    reverse_direction_ball_y(b);
-                    break;
-                case HIT_BOTTOM:
-                    printf("hit bottom\n");
-                    reverse_direction_ball_y(b);
-                    break;
+             if (hit_direction != HIT_NONE && t.power != POWER_NONE) {
+                 drop_powers(ps, t);
+            };
+            if (piercing == false) {
+                switch (hit_direction) {
+                    case HIT_NONE:
+                        printf("hit none\n");
+                        reverse_direction_ball_y(b);
+                        break;
+                    case HIT_LEFT:
+                        printf("hit left\n");
+                        reverse_direction_ball_x(b);
+                        break;
+                    case HIT_RIGHT:
+                        printf("hit right\n");
+                        reverse_direction_ball_x(b);
+                        break;
+                    case HIT_TOP:
+                        printf("hit top\n");
+                        reverse_direction_ball_y(b);
+                        break;
+                    case HIT_BOTTOM:
+                        printf("hit bottom\n");
+                        reverse_direction_ball_y(b);
+                        break;
+                }
             }
             // if (b->speedY <= 4){
             //     b->speedY = b->speedY + 1;
@@ -317,12 +408,19 @@ int CheckCollision(ball *b, paddle p, Tiles ts) {
             ts.items[i] = t;
         }
     }
+
+    if (isPowerCollision(ps, p)) {
+        if (piercing == false) {
+            piercing = true;
+            // b->speedY += 4;
+        }
+    }
 }
 
 int main(){
-    InitWindow(0, 0, "Tile Breaker");
+    InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
 
-    ToggleFullscreen();
+    // ToggleFullscreen();
     InitAudioDevice();
 
     Music music = LoadMusicStream("night_night.ogg");
@@ -345,7 +443,8 @@ int main(){
 
     // TODO: Refactor this to be a dinamic array
     Tiles tiles = {0};
-    SetTiles(&tiles);
+    Powers powers = {0};
+    SetTiles(&tiles, &powers);
     printTiles(tiles);
 
     paddle p;
@@ -360,10 +459,11 @@ int main(){
         BeginDrawing();
             UpdateMusicStream(music);
             ClearBackground(GRAY);
-            DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .8));
+            DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
             DrawElementTiles(tiles);
             DrawElementPaddle(p);
             DrawElementBall(b);
+            DrawElementPower(powers);
             ListenMouse(&p, &b, GetMouseX());
             if (gameStarted == false) {
                 if (IsMouseButtonPressed(0)){
@@ -371,7 +471,8 @@ int main(){
                 }
             } else {
                 BallMove(&b);
-                CheckCollision(&b, p, tiles);
+                PowerMove(&powers);
+                CheckCollision(&b, p, tiles, &powers);
             }
         EndDrawing();
     }    
