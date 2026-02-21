@@ -44,7 +44,8 @@ typedef struct {
 
 
 typedef struct {
-    int radius, x, y, speedX, speedY, dy, dx;
+    int radius, x, y, dy, dx;
+    float speedX, speedY
 } ball;
 
 typedef struct {
@@ -143,7 +144,7 @@ void SetBall(ball *b, paddle p){
     b->y = y;
     b->radius = radius;
     b->speedY = speed;
-    b->speedX = 0;
+    b->speedX = 4.0;
     b->dy = 1;
     b->dx = 1;
 }
@@ -349,22 +350,37 @@ int min(int a, int b) {
     return a;
 }
 
+bool isBetween(int target, int boundA, int boundB) {
+    return target > boundA && target < boundB;
+}
 
 int CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     // Check for collision with the paddle
     if (isPaddleCollision(*b, p)){
         int paddleHit = (b->x + b->radius*2) - p.x;
-        printf("paddleHit: %d\n", paddleHit);
-        if (paddleHit > 35 && paddleHit < 40){
+        int mul = 0;
+        int delta = paddleHit - p.width/2;
+        int isMiddleHit = (delta >= -10 && delta <= 10);
+        int isLeftHit = delta < -10;
+        int isRightHit = delta > 10;
+
+        if (delta < 0) {
+            delta = delta * -1;
+        }
+
+        if (isLeftHit){
             b->dx = -1;
         }
-        else if (paddleHit < p.width/2) {
-            b->dx = -1;
-            b->speedX = paddleHit *.15;
-        } else {
+        if (isRightHit){
             b->dx = 1;
-            b->speedX = min(paddleHit *.1, 3);
         }
+        float speed = min(3.0 + (delta * .05), 4.5);
+        if (isMiddleHit) {
+            speed = (delta * .2);
+            b->dx = -1;
+        } 
+
+        b->speedX = speed;
         b->dy = -1;
     }
 
