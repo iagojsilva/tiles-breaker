@@ -294,7 +294,7 @@ bool isPowerCollision(Powers *ps, paddle p) {
             // printf("power is gone\n");
             continue;
         };
-        printf("not, p.x: %d, p.y: %d, pa.x: %d, pa.y: %d\n", power.x, power.y, p.x, p.y);
+        // printf("not, p.x: %d, p.y: %d, pa.x: %d, pa.y: %d\n", power.x, power.y, p.x, p.y);
         if (power.x >= p.x && power.x <= p.x + p.width && power.y >= p.y && power.y <= p.y + p.height) {
             printf("power collision happened, p.x: %d, p.y: %d, pa.x: %d, pa.y: %d\n", power.x, power.y, p.x, p.y);
             power.gone = true;
