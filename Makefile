@@ -4,7 +4,7 @@ run: main
 	./main
 
 main: main.c
-	gcc -g -O0 main.c -I/usr/local/include -L/usr/local/lib -lraylib -lm -o main
+	gcc -g -O0 main.c -I./raylib-5.6-dev/include -L./raylib-5.6-dev/lib  -framework OpenGL -lraylib -lm -o main
 
 t: texture
 	./texture

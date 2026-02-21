@@ -183,7 +183,7 @@ void BallMove(ball *b) {
     int finalAreaH = playableAreaHeight + centerY;
     int finalAreaW = playableAreaWidth + centerX;
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
-    printf("centerY: %d, y: %d\n", centerY, y);
+    // printf("centerY: %d, y: %d\n", centerY, y);
     if (y >= finalAreaH - d) {
         printf("game over\n");
         exit(1);
@@ -320,9 +320,9 @@ int CheckCollision(ball *b, paddle p, Tiles ts) {
 }
 
 int main(){
-    InitWindow(0, 0, "Tile Breaker");
+    InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
 
-    ToggleFullscreen();
+    // ToggleFullscreen();
     InitAudioDevice();
 
     Music music = LoadMusicStream("night_night.ogg");
