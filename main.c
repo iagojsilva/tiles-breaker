@@ -107,7 +107,7 @@ void drop_powers(Powers *ps, tile t) {
 
 
 void SetTiles(Tiles *ts, Powers *ps){
-    int spacing = 5;
+    int spacing = 0;
     int no_pieces_area_size = 150;
     int x = no_pieces_area_size;
     int y = 80;
@@ -161,7 +161,7 @@ void SetPaddle(paddle *p){
 
 void DrawElementBall(ball b){
     Vector2   pos    = { 0, 0 };
-    Rectangle source = { 57, 136, 8, 8 };
+    Rectangle source = { 16, 368, 16, 16 };
     Rectangle dest = { b.x, b.y, b.radius*2, b.radius*2 };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
@@ -187,7 +187,7 @@ void DrawElementTiles(Tiles ts){
             continue;
         }
         Vector2   pos    = { 0, 0 };
-        Rectangle source = { 8, 108, 32, 16 };
+        Rectangle source = { 496, 336, 48, 16 };
         Rectangle dest = { t.x, t.y, t.width, t.height };
 
         DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
@@ -196,7 +196,7 @@ void DrawElementTiles(Tiles ts){
 
 void DrawElementPaddle(paddle p){
     Vector2   pos    = { 0, 0 };
-    Rectangle source = { 47, 112, 64, 16 };
+    Rectangle source = { 400, 464, 48, 16 };
     Rectangle dest = { p.x, p.y, p.width, p.height };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
@@ -360,7 +360,7 @@ int CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
         }
         else if (paddleHit < p.width/2) {
             b->dx = -1;
-            b->speedX = paddleHit *.1;
+            b->speedX = paddleHit *.15;
         } else {
             b->dx = 1;
             b->speedX = min(paddleHit *.1, 3);
@@ -427,7 +427,7 @@ int main(){
     // SetMusicVolume(music, 1);
     // PlayMusicStream(music);
 
-    const char *fileName = "breakout_pieces.png";
+    const char *fileName = "more_breakout_pieces.png";
     texture = LoadTexture(fileName);
     SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
