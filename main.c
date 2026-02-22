@@ -116,6 +116,8 @@ void SetTiles(Tiles *ts, Powers *ps){
     int width = 60;
     int height = 20;
     int tilesArea = playableAreaHeight - 400;
+    int maxPowers = 5;
+    int currentPowers = 0;
     while (height <= tilesArea - y){
         while (playableAreaWidth - x >= no_pieces_area_size) {
             tile t;
@@ -124,8 +126,15 @@ void SetTiles(Tiles *ts, Powers *ps){
             t.width = width;
             t.height = height;
             t.hit = false;
-            // TODO: Logic to distribute power to tiles;
-            t.power = POWER_PIERCING;
+
+            int r = rand() % 2;
+            int r1 = rand() % 2;
+            if (r == 0 && r1 == 1 && currentPowers < maxPowers) {
+                t.power = POWER_PIERCING;
+                currentPowers += 1;
+            } else {
+                t.power = POWER_NONE;
+            }
             da_append(ts, t);
             x = x + width + spacing; 
         }
@@ -192,6 +201,14 @@ void DrawElementTiles(Tiles ts){
     for (int i = 0; i <= ts.count; i++) {
         tile t = ts.items[i];
         if (t.hit == true) {
+            continue;
+        }
+        if (t.power == POWER_NONE) {
+            Vector2   pos    = { 0, 0 };
+            Rectangle source = { 496, 304, 48, 16 };
+            Rectangle dest = { t.x, t.y, t.width, t.height };
+
+            DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
             continue;
         }
         Vector2   pos    = { 0, 0 };
