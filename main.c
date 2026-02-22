@@ -12,6 +12,7 @@ bool gameStarted = false;
 bool piercing = false;
 
 Texture2D texture;
+Texture2D powerTexture;
 
 typedef enum {
     HIT_NONE,
@@ -99,7 +100,7 @@ void drop_powers(Powers *ps, tile t) {
     DroppedPower power = {};
     power.power = t.power;
     power.width = 20;
-    power.height = 15;
+    power.height = 20;
     power.x = t.x + ((t.width/2) - power.width/2);
     power.y = t.y;
     power.gone = false;
@@ -175,7 +176,13 @@ void DrawElementPower(Powers ps){
         if (power.gone) continue;
         switch (power.power) {
             case POWER_PIERCING:
-                DrawRectangle(power.x, power.y, power.width, power.height, BLACK);
+                // DrawRectangle(power.x, power.y, power.width, power.height, BLACK);
+
+                Vector2   pos    = { 0, 0 };
+                Rectangle source = { 128, 0, 16, 16 };
+                Rectangle dest = { power.x, power.y, power.width, power.height};
+
+                DrawTexturePro(powerTexture, source, dest, pos, 0.0, WHITE);
         }
     }
 }
@@ -446,6 +453,10 @@ int main(){
     const char *fileName = "more_breakout_pieces.png";
     texture = LoadTexture(fileName);
     SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+                                                        //
+    const char *powerTexturefileName = "breakout_custom.png";
+    powerTexture = LoadTexture(powerTexturefileName);
+    SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
     Texture2D bgtexture = LoadTexture("background.jpg");
     SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
