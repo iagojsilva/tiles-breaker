@@ -4,8 +4,8 @@
 #include <raylib.h>
 #include <assert.h>
 
-int playableAreaWidth = 800;
-int playableAreaHeight = 600;
+int playableAreaWidth = 600;
+int playableAreaHeight = 800;
 int centerX;
 int centerY;
 bool gameStarted = false;
@@ -463,19 +463,19 @@ int main(){
     // ToggleFullscreen();
     InitAudioDevice();
 
-    Music music = LoadMusicStream("night_night.ogg");
+    Music music = LoadMusicStream("assets/night_night.ogg");
     // SetMusicVolume(music, 1);
     // PlayMusicStream(music);
 
-    const char *fileName = "more_breakout_pieces.png";
+    const char *fileName = "assets/more_breakout_pieces.png";
     texture = LoadTexture(fileName);
     SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
                                                         //
-    const char *powerTexturefileName = "breakout_custom.png";
+    const char *powerTexturefileName = "assets/breakout_custom.png";
     powerTexture = LoadTexture(powerTexturefileName);
     SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
-    Texture2D bgtexture = LoadTexture("background.jpg");
+    Texture2D bgtexture = LoadTexture("assets/background.jpg");
     SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
     centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
