@@ -1,7 +1,7 @@
 # Needs to clone raylib repo, run make and make install
 
 wasm:
-	emcc -o ./web/game.html main.c -Os -Wall ./raylib-5.6-dev/lib/libraylib-wasm.a -I. -I./raylib-5.6-dev/include -L. -L./raylib-5.6-dev/lib -s USE_GLFW=3 -s ASYNCIFY --shell-file ./web/minshell.html -DPLATFORM_WEB --preload-file ./assets
+	emcc -o ./web/index.html main.c -Os -Wall ./raylib-5.6-dev/lib/libraylib-wasm.a -I. -I./raylib-5.6-dev/include -L. -L./raylib-5.6-dev/lib -s USE_GLFW=3 -s ASYNCIFY --shell-file ./web/minshell.html -DPLATFORM_WEB --preload-file ./assets
 
 run: main
 	./main
