@@ -46,7 +46,7 @@ typedef struct {
 
 typedef struct {
     int radius, x, y, dy, dx;
-    float speedX, speedY
+    float speedX, speedY;
 } ball;
 
 typedef struct {
@@ -65,11 +65,11 @@ typedef struct {
     int x, y, width, height;
 } paddle;
 
-int reverse_direction_ball_x(ball *b) {
+void reverse_direction_ball_x(ball *b) {
    b->dx = b->dx * -1;
 }
 
-int reverse_direction_ball_y(ball *b) {
+void reverse_direction_ball_y(ball *b) {
    b->dy = b->dy * -1;
 }
 
@@ -184,14 +184,15 @@ void DrawElementPower(Powers ps){
         DroppedPower power = ps.items[i];
         if (power.gone) continue;
         switch (power.power) {
-            case POWER_PIERCING:
-                // DrawRectangle(power.x, power.y, power.width, power.height, BLACK);
-
-                Vector2   pos    = { 0, 0 };
+            case POWER_PIERCING: {
                 Rectangle source = { 128, 0, 16, 16 };
+                Vector2   pos    = { 0, 0 };
                 Rectangle dest = { power.x, power.y, power.width, power.height};
 
                 DrawTexturePro(powerTexture, source, dest, pos, 0.0, WHITE);
+            }
+            case POWER_NONE:
+                continue;
         }
     }
 }
@@ -367,7 +368,7 @@ HitDirection isTileCollision(ball b, tile t) {
     return HIT_NONE;
 }
 
-int min(int a, int b) {
+double min(double a, double b) {
     if (a > b) {
         return b; 
     }
@@ -378,11 +379,10 @@ bool isBetween(int target, int boundA, int boundB) {
     return target > boundA && target < boundB;
 }
 
-int CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
+void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     // Check for collision with the paddle
     if (isPaddleCollision(*b, p)){
         int paddleHit = (b->x + b->radius*2) - p.x;
-        int mul = 0;
         int delta = paddleHit - p.width/2;
         int isMiddleHit = (delta >= -10 && delta <= 10);
         int isLeftHit = delta < -10;
