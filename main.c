@@ -204,16 +204,12 @@ void DrawElementTiles(Tiles ts){
         if (t.hit == true) {
             continue;
         }
-        if (t.power == POWER_NONE) {
-            Vector2   pos    = { 0, 0 };
-            Rectangle source = { 496, 304, 48, 16 };
-            Rectangle dest = { t.x, t.y, t.width, t.height };
-
-            DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
-            continue;
+        Rectangle source = { 496, 336, 48, 16 };
+        if (true){ // if (t.power == POWER_NONE) {
+            source.x = 496;
+            source.y = 304;
         }
         Vector2   pos    = { 0, 0 };
-        Rectangle source = { 496, 336, 48, 16 };
         Rectangle dest = { t.x, t.y, t.width, t.height };
 
         DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
