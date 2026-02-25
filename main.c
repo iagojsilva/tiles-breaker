@@ -4,6 +4,11 @@
 #include <raylib.h>
 #include <assert.h>
 
+const char *MUSIC_BG = "assets/night_night.ogg";
+const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
+const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
+const char *TEXTURE_BG = "assets/background.jpg";
+
 int playableAreaWidth = 600;
 int playableAreaHeight = 800;
 int centerX;
@@ -12,6 +17,7 @@ bool gameStarted = false;
 bool piercing = false;
 
 Texture2D texture;
+Texture2D bgtexture;
 Texture2D powerTexture;
 
 typedef enum {
@@ -464,10 +470,18 @@ void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     }
 }
 
-const char *MUSIC_BG = "assets/night_night.ogg";
-const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
-const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
-const char *TEXTURE_BG = "assets/background.jpg";
+
+void DrawBackgroundTexture() {
+    if (bgtexture.width == 0) {
+        bgtexture = LoadTexture(TEXTURE_BG);
+        SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+    }
+
+    Vector2   pos    = { 0, 0 };
+    Rectangle source = { 0, 0, 640, 320 };
+    Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
+    DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
+}
 
 int main(){
     InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
@@ -484,26 +498,20 @@ int main(){
     powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
     SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
-    Texture2D bgtexture = LoadTexture(TEXTURE_BG);
-    SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
-
     centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
     centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
 
-    Vector2   pos    = { 0, 0 };
-    Rectangle source = { 0, 0, 640, 320 };
-    Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
-
     Tiles tiles = {0};
     Powers powers = {0};
+
     SetTiles(&tiles, &powers);
-    printTiles(tiles);
 
     paddle p;
     SetPaddle(&p);
 
     ball b;
     SetBall(&b, p);
+
     SetTargetFPS(60);
     HideCursor();
 
@@ -511,7 +519,7 @@ int main(){
         BeginDrawing();
             UpdateMusicStream(music);
             ClearBackground(GRAY);
-            DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
+            DrawBackgroundTexture();
             DrawElementTiles(tiles);
             DrawElementPaddle(p);
             DrawElementBall(b);
