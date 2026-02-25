@@ -86,6 +86,7 @@ void printTile(tile t) {
 void printTiles(Tiles ts) {
     printf("printing tiles...\n");
     printf("count: %ld\n", ts.count);
+
     for (int i = 0; i < ts.count; i++) {
         printTile(ts.items[i]);
     }
@@ -429,7 +430,7 @@ void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     }
 
     // Check for collision with the tiles
-    for (int i = 0; i <= ts.count; i++){
+    for (int i = 0; i < ts.count; i++){
         tile t = ts.items[i];
         HitDirection hit_direction = isTileCollision(*b, t);
 
