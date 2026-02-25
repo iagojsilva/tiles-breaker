@@ -465,7 +465,7 @@ void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     if (isPowerCollision(ps, p)) {
         if (piercing == false) {
             piercing = true;
-            // b->speedY += 4;
+            b->speedY += 4;
         }
     }
 }
