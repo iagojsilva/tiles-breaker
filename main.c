@@ -4,22 +4,6 @@
 #include <raylib.h>
 #include <assert.h>
 
-const char *MUSIC_BG = "assets/night_night.ogg";
-const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
-const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
-const char *TEXTURE_BG = "assets/background.jpg";
-
-int playableAreaWidth = 600;
-int playableAreaHeight = 800;
-int centerX;
-int centerY;
-bool gameStarted = false;
-bool piercing = false;
-
-Texture2D texture;
-Texture2D bgtexture;
-Texture2D powerTexture;
-
 typedef enum {
     HIT_NONE,
     HIT_LEFT,
@@ -42,44 +26,65 @@ typedef struct {
     int height;
 } DroppedPower;
 
-
 typedef struct {
     DroppedPower *items;
     size_t count;
     size_t capacity;
 } Powers;
 
-
 typedef struct {
     int radius, x, y, dy, dx;
     float speedX, speedY;
-} ball;
+} Ball;
 
 typedef struct {
     int x, y, width, height;
     bool hit;
     Power power;
-} tile;
+} Tile;
 
 typedef struct {
-    tile *items;
+    Tile *items;
     size_t count;
     size_t capacity;
 } Tiles;
 
 typedef struct {
     int x, y, width, height;
-} paddle;
+} Paddle;
 
-void reverse_direction_ball_x(ball *b) {
+
+const char *MUSIC_BG = "assets/night_night.ogg";
+const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
+const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
+const char *TEXTURE_BG = "assets/background.jpg";
+
+int playableAreaWidth = 600;
+int playableAreaHeight = 800;
+int centerX;
+int centerY;
+
+bool gameStarted = false;
+bool piercing = false;
+
+Texture2D texture;
+Texture2D bgtexture;
+Texture2D powerTexture;
+
+Tiles tiles = {0};
+Powers powers = {0};
+Paddle paddle;
+Ball ball;
+
+void reverse_direction_ball_x(Ball *b) {
    b->dx = b->dx * -1;
 }
 
-void reverse_direction_ball_y(ball *b) {
+void reverse_direction_ball_y(Ball *b) {
    b->dy = b->dy * -1;
 }
 
-void printTile(tile t) {
+void printTile(Tile t) {
     printf("x: %d, y: %d, width: %d, height: %d\n", t.x, t.y, t.width, t.height);
 }
 
@@ -102,7 +107,7 @@ void printTiles(Tiles ts) {
         ts->items[ts->count++] = t;\
     } while(0);
 
-void drop_powers(Powers *ps, tile t) {
+void drop_powers(Powers *ps, Tile t) {
     printf("dropping power\n");
     DroppedPower power = {};
     power.power = t.power;
@@ -115,7 +120,8 @@ void drop_powers(Powers *ps, tile t) {
 }
 
 
-void SetTiles(Tiles *ts, Powers *ps){
+void SetTiles(){
+    Tiles *tilesPtr = &tiles;
     int no_pieces_area_size = 150;
     int x = no_pieces_area_size;
     int y = 80;
@@ -126,7 +132,7 @@ void SetTiles(Tiles *ts, Powers *ps){
     int currentPowers = 0;
     while (height <= tilesArea - y){
         while (playableAreaWidth - x >= no_pieces_area_size) {
-            tile t;
+            Tile t;
             t.x = x + centerX;
             t.y = y + centerY;
             t.width = width;
@@ -141,7 +147,7 @@ void SetTiles(Tiles *ts, Powers *ps){
             } else {
                 t.power = POWER_NONE;
             }
-            da_append(ts, t);
+            da_append(tilesPtr, t);
             x = x + width;
         }
         y = y + height;
@@ -150,43 +156,45 @@ void SetTiles(Tiles *ts, Powers *ps){
     return;
 }
 
-void SetBall(ball *b, paddle p){
+void SetBall(){
+    Ball *ballPtr = &ball;
     int radius = 8;
     int speed = 7;
-    int x = p.x + p.width/2;
-    int y = p.y - (radius * 2);
-    b->x = x;
-    b->y = y;
-    b->radius = radius;
-    b->speedY = speed;
-    b->speedX = 4.0;
-    b->dy = -1;
-    b->dx = 1;
+    int x = paddle.x + paddle.width/2;
+    int y = paddle.y - (radius * 2);
+    ballPtr->x = x;
+    ballPtr->y = y;
+    ballPtr->radius = radius;
+    ballPtr->speedY = speed;
+    ballPtr->speedX = 4.0;
+    ballPtr->dy = -1;
+    ballPtr->dx = 1;
 }
 
-void SetPaddle(paddle *p){
+void SetPaddle(){
+    Paddle *paddlePtr = &paddle;
     int width = 100;
     int height = 20;
     int x = (playableAreaWidth/ 2) - (width / 2);
     int y = playableAreaHeight - 50;
-    p->x = x + centerX;
-    p->y = y + centerY;
-    p->width = width;
-    p->height = height;
+    paddlePtr->x = x + centerX;
+    paddlePtr->y = y + centerY;
+    paddlePtr->width = width;
+    paddlePtr->height = height;
 }
 
-void DrawElementBall(ball b){
+void DrawElementBall(){
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 16, 368, 16, 16 };
-    Rectangle dest = { b.x, b.y, b.radius*2, b.radius*2 };
+    Rectangle dest = { ball.x, ball.y, ball.radius*2, ball.radius*2 };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
 }
 
-void DrawElementPower(Powers ps){
-    if (ps.count <= 0) return;
-    for (size_t i = 0; i <= ps.count; i++) {
-        DroppedPower power = ps.items[i];
+void DrawElementPower(){
+    if (powers.count <= 0) return;
+    for (size_t i = 0; i <= powers.count; i++) {
+        DroppedPower power = powers.items[i];
         if (power.gone) continue;
         switch (power.power) {
             case POWER_PIERCING: {
@@ -202,10 +210,10 @@ void DrawElementPower(Powers ps){
     }
 }
 
-void DrawElementTiles(Tiles ts){
-    assert(ts.count > 0);
-    for (int i = 0; i <= ts.count; i++) {
-        tile t = ts.items[i];
+void DrawElementTiles(){
+    assert(tiles.count > 0);
+    for (int i = 0; i <= tiles.count; i++) {
+        Tile t = tiles.items[i];
         if (t.hit == true) {
             continue;
         }
@@ -221,58 +229,62 @@ void DrawElementTiles(Tiles ts){
     }
 }
 
-void DrawElementPaddle(paddle p){
+void DrawElementPaddle(){
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 400, 464, 48, 16 };
-    Rectangle dest = { p.x, p.y, p.width, p.height };
+    Rectangle dest = { paddle.x, paddle.y, paddle.width, paddle.height };
 
     DrawTexturePro(texture, source, dest, pos, 0.0, WHITE);
 }
 
-void ListenMouse(paddle *p, ball *b, int mouseX){
+void ListenMouse(int mouseX){
+    Paddle *paddlePtr = &paddle;
+    Ball *ballPtr = &ball;
     int playableAreaFinal = centerX + playableAreaWidth;
-    if (mouseX >= playableAreaFinal - p->width) {
-        p->x = playableAreaFinal - p->width;
+    if (mouseX >= playableAreaFinal - paddlePtr->width) {
+        paddlePtr->x = playableAreaFinal - paddlePtr->width;
         ShowCursor();
         if (gameStarted == false) {
-            b->x = p->x + (p->width/2) - b->radius;
+            ballPtr->x = paddlePtr->x + (paddlePtr->width/2) - ballPtr->radius;
         }
         return;
     }
     if (mouseX <= centerX) {
         ShowCursor();
-        p->x = centerX;
+        paddlePtr->x = centerX;
         if (gameStarted == false) {
-            b->x = centerX + (p->width/2) - b->radius;
+            ballPtr->x = centerX + (paddlePtr->width/2) - ballPtr->radius;
         }
         return;
     }
     HideCursor();
-    p->x = mouseX;
+    paddlePtr->x = mouseX;
     if (gameStarted == false) {
-        b->x = mouseX + (p->width/2) - b->radius;
+        ballPtr->x = mouseX + (paddlePtr->width/2) - ballPtr->radius;
     }
 }
 
-void PowerMove(Powers *ps) {
-    if (ps->count <= 0) return;
-    for (size_t i = 0; i <= ps->count; i++) {
-        DroppedPower power = ps->items[i];
+void PowerMove() {
+    Powers *powerPtr = &powers;
+    if (powerPtr->count <= 0) return;
+    for (size_t i = 0; i <= powerPtr->count; i++) {
+        DroppedPower power = powerPtr->items[i];
         if (power.gone) continue;
         if (power.y > playableAreaHeight) {
             power.gone = true;
-            ps->items[i] = power;
+            powerPtr->items[i] = power;
             continue;
         }
         power.y += 4;
-        ps->items[i] = power;
+        powerPtr->items[i] = power;
     }
 }
 
-void BallMove(ball *b) {
-    int y = b->y + (b->speedY*b->dy);
-    int x = b->x + (b->speedX*b->dx);
-    int d = b->radius*2;
+void BallMove() {
+    Ball *ballPtr = &ball;
+    int y = ballPtr->y + (ballPtr->speedY*ballPtr->dy);
+    int x = ballPtr->x + (ballPtr->speedX*ballPtr->dx);
+    int d = ballPtr->radius*2;
     int finalAreaH = playableAreaHeight + centerY;
     int finalAreaW = playableAreaWidth + centerX;
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
@@ -280,24 +292,24 @@ void BallMove(ball *b) {
         printf("game over\n");
         exit(1);
     } if (y < centerY) {
-        b->y = centerY;
-        b->dy = b->dy * -1;
+        ballPtr->y = centerY;
+        ballPtr->dy = ballPtr->dy * -1;
     } else {
-        b->y = y;
+        ballPtr->y = y;
     }
 
     if (x > (finalAreaW - d)) {
-        b->x = finalAreaW - d;
-        b->dx = b->dx * -1;
+        ballPtr->x = finalAreaW - d;
+        ballPtr->dx = ballPtr->dx * -1;
     } else if (x < centerX) {
-        b->x = centerX;
-        b->dx = b->dx * -1;
+        ballPtr->x = centerX;
+        ballPtr->dx = ballPtr->dx * -1;
     } else {
-        b->x = x;
+        ballPtr->x = x;
     }
 }
 
-bool isPaddleCollision(ball b, paddle p) {
+bool isPaddleCollision(Ball b, Paddle p) {
     int ballEdgeX = b.x + b.radius;
     int ballEdgeY = b.y + b.radius;
 
@@ -312,7 +324,7 @@ bool isPaddleCollision(ball b, paddle p) {
     return false;
 }
 
-bool isPowerCollision(Powers *ps, paddle p) {
+bool isPowerCollision(Powers *ps, Paddle p) {
     if (ps->count <= 0) return false;
     bool collision = false;
     for (size_t i = 0; i <= ps->count; i++) {
@@ -362,7 +374,7 @@ int minp(int a, int b, int c, int d) {
     return d;
 }
 
-HitDirection isTileCollision(ball b, tile t) {
+HitDirection isTileCollision(Ball b, Tile t) {
     int ballEdgeX = b.x;
     int ballEdgeY = b.y;
     int closestX = clamp(b.x, t.x, t.x + t.width);
@@ -400,11 +412,13 @@ bool isBetween(int target, int boundA, int boundB) {
     return target > boundA && target < boundB;
 }
 
-void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
+void CheckCollision() {
+    Ball *ballPtr = &ball;
+    Powers *powersPtr = &powers;
     // Check for collision with the paddle
-    if (isPaddleCollision(*b, p)){
-        int paddleHit = (b->x + b->radius*2) - p.x;
-        int delta = paddleHit - p.width/2;
+    if (isPaddleCollision(*ballPtr, paddle)){
+        int paddleHit = (ballPtr->x + ballPtr->radius*2) - paddle.x;
+        int delta = paddleHit - paddle.width/2;
         int isMiddleHit = (delta >= -10 && delta <= 10);
         int isLeftHit = delta < -10;
         int isRightHit = delta > 10;
@@ -414,58 +428,58 @@ void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
         }
 
         if (isLeftHit){
-            b->dx = -1;
+            ballPtr->dx = -1;
         }
         if (isRightHit){
-            b->dx = 1;
+            ballPtr->dx = 1;
         }
         float speed = min(3.0 + (delta * .05), 4.5);
         if (isMiddleHit) {
             speed = (delta * .2);
-            b->dx = -1;
+            ballPtr->dx = -1;
         } 
 
-        b->speedX = speed;
-        b->dy = -1;
+        ballPtr->speedX = speed;
+        ballPtr->dy = -1;
     }
 
     // Check for collision with the tiles
-    for (int i = 0; i < ts.count; i++){
-        tile t = ts.items[i];
-        HitDirection hit_direction = isTileCollision(*b, t);
+    for (int i = 0; i < tiles.count; i++){
+        Tile t = tiles.items[i];
+        HitDirection hit_direction = isTileCollision(*ballPtr, t);
 
         if (hit_direction != HIT_NONE && t.hit == false){
              if (t.power != POWER_NONE) {
-                 drop_powers(ps, t);
+                 drop_powers(powersPtr, t);
             };
             if (piercing == false) {
                 switch (hit_direction) {
                     case HIT_NONE:
-                        reverse_direction_ball_y(b);
+                        reverse_direction_ball_y(ballPtr);
                         break;
                     case HIT_LEFT:
-                        reverse_direction_ball_x(b);
+                        reverse_direction_ball_x(ballPtr);
                         break;
                     case HIT_RIGHT:
-                        reverse_direction_ball_x(b);
+                        reverse_direction_ball_x(ballPtr);
                         break;
                     case HIT_TOP:
-                        reverse_direction_ball_y(b);
+                        reverse_direction_ball_y(ballPtr);
                         break;
                     case HIT_BOTTOM:
-                        reverse_direction_ball_y(b);
+                        reverse_direction_ball_y(ballPtr);
                         break;
                 }
             }
             t.hit = true;
-            ts.items[i] = t;
+            tiles.items[i] = t;
         }
     }
 
-    if (isPowerCollision(ps, p)) {
+    if (isPowerCollision(powersPtr, paddle)) {
         if (piercing == false) {
             piercing = true;
-            b->speedY += 4;
+            ballPtr->speedY += 4;
         }
     }
 }
@@ -483,6 +497,42 @@ void DrawBackgroundTexture() {
     DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
 }
 
+bool isFirstPaint = true;
+
+void DrawPhase() {
+    if (isFirstPaint){
+        texture = LoadTexture(TEXTURE_BREAKOUT);
+        SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+                                                            //
+        powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
+        SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+
+        SetTiles();
+        SetPaddle();
+        SetBall();
+    }
+
+
+    // UpdateMusicStream(music);
+    ClearBackground(GRAY);
+    DrawBackgroundTexture();
+    DrawElementTiles();
+    DrawElementPaddle();
+    DrawElementBall();
+    DrawElementPower();
+    ListenMouse(GetMouseX());
+    if (gameStarted == false) {
+        if (IsMouseButtonPressed(0)){
+            gameStarted = true;
+        }
+    } else {
+        BallMove();
+        PowerMove();
+        CheckCollision();
+    }
+    isFirstPaint = false;
+}
+
 int main(){
     InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
 
@@ -492,48 +542,17 @@ int main(){
     // SetMusicVolume(music, 1);
     // PlayMusicStream(music);
 
-    texture = LoadTexture(TEXTURE_BREAKOUT);
-    SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
-                                                        //
-    powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
-    SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
     centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
     centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
 
-    Tiles tiles = {0};
-    Powers powers = {0};
-
-    SetTiles(&tiles, &powers);
-
-    paddle p;
-    SetPaddle(&p);
-
-    ball b;
-    SetBall(&b, p);
 
     SetTargetFPS(60);
     HideCursor();
 
     while(!WindowShouldClose()){
         BeginDrawing();
-            UpdateMusicStream(music);
-            ClearBackground(GRAY);
-            DrawBackgroundTexture();
-            DrawElementTiles(tiles);
-            DrawElementPaddle(p);
-            DrawElementBall(b);
-            DrawElementPower(powers);
-            ListenMouse(&p, &b, GetMouseX());
-            if (gameStarted == false) {
-                if (IsMouseButtonPressed(0)){
-                    gameStarted = true;
-                }
-            } else {
-                BallMove(&b);
-                PowerMove(&powers);
-                CheckCollision(&b, p, tiles, &powers);
-            }
+          DrawPhase();
         EndDrawing();
     }    
     CloseWindow();
