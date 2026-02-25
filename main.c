@@ -115,7 +115,6 @@ void drop_powers(Powers *ps, tile t) {
 
 
 void SetTiles(Tiles *ts, Powers *ps){
-    int spacing = 0;
     int no_pieces_area_size = 150;
     int x = no_pieces_area_size;
     int y = 80;
@@ -142,9 +141,9 @@ void SetTiles(Tiles *ts, Powers *ps){
                 t.power = POWER_NONE;
             }
             da_append(ts, t);
-            x = x + width + spacing; 
+            x = x + width;
         }
-        y = y + height + spacing;
+        y = y + height;
         x = no_pieces_area_size;
     }
     return;
