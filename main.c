@@ -113,8 +113,8 @@ void SetTiles(Tiles *ts, Powers *ps){
     int no_pieces_area_size = 150;
     int x = no_pieces_area_size;
     int y = 80;
-    int width = 60;
-    int height = 20;
+    int width = 65;
+    int height = 25;
     int tilesArea = playableAreaHeight - 400;
     int maxPowers = 5;
     int currentPowers = 0;
@@ -148,14 +148,13 @@ void SetBall(ball *b, paddle p){
     int radius = 8;
     int speed = 7;
     int x = p.x + p.width/2;
-    // TODO: + 2 is need due to texture rendering issue (I believe)
-    int y = p.y - (radius * 2) + 2;
+    int y = p.y - (radius * 2);
     b->x = x;
     b->y = y;
     b->radius = radius;
     b->speedY = speed;
     b->speedX = 4.0;
-    b->dy = 1;
+    b->dy = -1;
     b->dx = 1;
 }
 
@@ -327,41 +326,14 @@ bool isPowerCollision(Powers *ps, paddle p) {
     return collision;
 }
 
-HitDirection isTileCollision(ball b, tile t) {
-    int ballEdgeX = b.x;
-    int ballEdgeY = b.y;
-
-    if (
-            ballEdgeX >= t.x && ballEdgeX <= t.x+t.width &&
-            ballEdgeY >= t.y && ballEdgeY <= t.y+t.height && t.hit == false
-       )
-    {
-        if (t.y + t.height == ballEdgeY) {
-            printf("HIT_BOTTOM\n");
-            return HIT_BOTTOM;
-        };
-
-        // TODO: + 5 shouldn't be needed if ballEdgeY == tile.Y
-        // Because the ball moves more than one pixel at time ballEdgeY == tile.Y is rare
-        if (ballEdgeY >= t.y && ballEdgeY <= t.y + 5) {
-            printf("HIT_TOP\n");
-            return HIT_TOP;
-        };
-        if (t.x == ballEdgeX && ballEdgeY > t.y) {
-            printf("HIT_LEFT\n");
-            return HIT_LEFT;
-        };
-        if (t.x + t.width == ballEdgeX && ballEdgeY > t.y) {
-            printf("HIT_RIGHT\n");
-            return HIT_RIGHT;
-        };
-        // printf("------ unidentified hit ------\n");
-        // printf("hit: tileX: %d, tileY: %d, circleX: %d, circleY: %d\n", t.x, t.y, b.x, b.y);
-        // printf("------ unidentified hit ------\n");
-        return HIT_NONE;
+int clamp(int value, int min, int max) {
+    if (value < min) {
+        return min;
     }
-    // printf("HIT_NONE\n");
-    return HIT_NONE;
+    if (value > max) {
+        return max;
+    }
+    return value;
 }
 
 double min(double a, double b) {
@@ -370,6 +342,53 @@ double min(double a, double b) {
     }
     return a;
 }
+
+int minp(int a, int b, int c, int d) {
+    if (a < b && a < c && a < d) {
+        return a;
+    }
+    if (b < a && b < c && b < d) {
+        return b;
+    }
+    if (c < a && c < b && c < d) {
+        return c;
+    }
+    return d;
+}
+
+HitDirection isTileCollision(ball b, tile t) {
+    int ballEdgeX = b.x;
+    int ballEdgeY = b.y;
+    int closestX = clamp(b.x, t.x, t.x + t.width);
+    int closestY = clamp(b.y, t.y, t.y + t.height);
+    int dx = b.x - closestX;
+    int dy = b.y - closestY;
+
+    HitDirection hit = HIT_NONE;
+    if ((dx*dx) + (dy*dy) <= b.radius*b.radius && t.hit == false) {
+        if (abs(dx) > abs(dy)) {
+            if (dx > 0) {
+                printf("HIT_LEFT\n");
+                hit = HIT_LEFT;
+            }
+            else {
+                printf("HIT_RIGHT\n");
+                hit = HIT_RIGHT;
+            }
+        } else {
+            if (dy > 0) {
+                printf("HIT_TOP\n");
+                hit = HIT_TOP;    // ball is above tile
+            }
+            else {
+                printf("HIT_BOTTOM\n");
+                hit = HIT_BOTTOM; // ball is below tile
+            }
+        }
+    }
+    return hit;
+}
+
 
 bool isBetween(int target, int boundA, int boundB) {
     return target > boundA && target < boundB;
@@ -409,37 +428,29 @@ void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
         tile t = ts.items[i];
         HitDirection hit_direction = isTileCollision(*b, t);
 
-        if (hit_direction != 0 && t.hit == false){
-             if (hit_direction != HIT_NONE && t.power != POWER_NONE) {
+        if (hit_direction != HIT_NONE && t.hit == false){
+             if (t.power != POWER_NONE) {
                  drop_powers(ps, t);
             };
             if (piercing == false) {
                 switch (hit_direction) {
                     case HIT_NONE:
-                        printf("hit none\n");
                         reverse_direction_ball_y(b);
                         break;
                     case HIT_LEFT:
-                        printf("hit left\n");
                         reverse_direction_ball_x(b);
                         break;
                     case HIT_RIGHT:
-                        printf("hit right\n");
                         reverse_direction_ball_x(b);
                         break;
                     case HIT_TOP:
-                        printf("hit top\n");
                         reverse_direction_ball_y(b);
                         break;
                     case HIT_BOTTOM:
-                        printf("hit bottom\n");
                         reverse_direction_ball_y(b);
                         break;
                 }
             }
-            // if (b->speedY <= 4){
-            //     b->speedY = b->speedY + 1;
-            // }
             t.hit = true;
             ts.items[i] = t;
         }
