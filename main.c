@@ -464,25 +464,27 @@ void CheckCollision(ball *b, paddle p, Tiles ts, Powers *ps) {
     }
 }
 
+const char *MUSIC_BG = "assets/night_night.ogg";
+const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
+const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
+const char *TEXTURE_BG = "assets/background.jpg";
+
 int main(){
     InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
 
-    // ToggleFullscreen();
     InitAudioDevice();
 
-    Music music = LoadMusicStream("assets/night_night.ogg");
+    Music music = LoadMusicStream(MUSIC_BG);
     // SetMusicVolume(music, 1);
     // PlayMusicStream(music);
 
-    const char *fileName = "assets/more_breakout_pieces.png";
-    texture = LoadTexture(fileName);
+    texture = LoadTexture(TEXTURE_BREAKOUT);
     SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
                                                         //
-    const char *powerTexturefileName = "assets/breakout_custom.png";
-    powerTexture = LoadTexture(powerTexturefileName);
+    powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
     SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
-    Texture2D bgtexture = LoadTexture("assets/background.jpg");
+    Texture2D bgtexture = LoadTexture(TEXTURE_BG);
     SetTextureFilter(bgtexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
     centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
