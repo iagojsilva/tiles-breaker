@@ -58,6 +58,7 @@ const char *MUSIC_BG = "assets/night_night.ogg";
 const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
 const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
 const char *TEXTURE_BG = "assets/background.jpg";
+const char *TEXTURE_START_BUTTON = "assets/start-game-button.png";
 
 int playableAreaWidth = 600;
 int playableAreaHeight = 800;
@@ -70,6 +71,7 @@ bool piercing = false;
 Texture2D texture;
 Texture2D bgtexture;
 Texture2D powerTexture;
+Texture2D button;
 
 Tiles tiles = {0};
 Powers powers = {0};
@@ -510,6 +512,7 @@ void DrawPhase() {
         SetTiles();
         SetPaddle();
         SetBall();
+        HideCursor();
     }
 
 
@@ -533,26 +536,58 @@ void DrawPhase() {
     isFirstPaint = false;
 }
 
+void DrawStartButton() {
+    Rectangle sourceStartButtonRegular = { 200, 381, 623, 148 };
+    Rectangle sourceStartButtonHover   = { 176, 649, 671, 150 };
+    Rectangle sourceStartButtonClicked = { 200, 926, 623, 148 };
+
+    Rectangle startButtonDest = { 0, 0, 200, 50 };
+    Vector2 startButtonPos = { 0, 0 };
+    Vector2 mousePos = GetMousePosition();
+
+    if (CheckCollisionPointRec(mousePos, startButtonDest)) {
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            DrawTexturePro(button, sourceStartButtonClicked, startButtonDest, startButtonPos, 0.0, WHITE);
+        } else {
+            DrawTexturePro(button, sourceStartButtonHover, startButtonDest, startButtonPos, 0.0, WHITE);
+        }
+    } else {
+        DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
+    };
+
+}
+
+void DrawMainMenu(){
+    if (isFirstPaint) {
+        button = LoadTexture(TEXTURE_START_BUTTON);
+    }
+
+    DrawStartButton();
+    ClearBackground(GRAY);
+    isFirstPaint = false;
+}
+
 int main(){
     InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
-
-    InitAudioDevice();
-
-    Music music = LoadMusicStream(MUSIC_BG);
-    // SetMusicVolume(music, 1);
-    // PlayMusicStream(music);
-
 
     centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
     centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
 
+    InitAudioDevice();
+    Music music = LoadMusicStream(MUSIC_BG);
+    // SetMusicVolume(music, 1);
+    // PlayMusicStream(music);
 
     SetTargetFPS(60);
-    HideCursor();
 
+    int currentPhase = 0;
     while(!WindowShouldClose()){
         BeginDrawing();
-          DrawPhase();
+        if (currentPhase != 0) {
+            isFirstPaint = true;
+            DrawPhase();
+        }
+        DrawMainMenu();
         EndDrawing();
     }    
     CloseWindow();
