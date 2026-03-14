@@ -655,6 +655,8 @@ int main(){
         } else {
             DrawMainMenu();
         }
+
+        DrawFPS(0,0);
         EndDrawing();
     }    
     CloseWindow();
