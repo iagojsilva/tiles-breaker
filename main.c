@@ -58,18 +58,19 @@ const char *MUSIC_BG = "assets/night_night.ogg";
 const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
 const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
 const char *TEXTURE_BG = "assets/background.jpg";
-const char *TEXTURE_START_BUTTON = "assets/start-game-button.png";
+const char *TEXTURE_BG_MENU_SCREEN = "assets/background-menu.png";
+const char *TEXTURE_START_BUTTON = "assets/buttons.png";
 
-int playableAreaWidth = 600;
-int playableAreaHeight = 800;
-int centerX;
-int centerY;
+int screenWidth = 600;
+int screenHeight = 800;
 
 bool gameStarted = false;
+int currentPhase = 0;
 bool piercing = false;
 
 Texture2D texture;
 Texture2D bgtexture;
+Texture2D bgMenuTexture;
 Texture2D powerTexture;
 Texture2D button;
 
@@ -129,14 +130,14 @@ void SetTiles(){
     int y = 80;
     int width = 65;
     int height = 25;
-    int tilesArea = playableAreaHeight - 400;
+    int tilesArea = screenHeight - 400;
     int maxPowers = 5;
     int currentPowers = 0;
     while (height <= tilesArea - y){
-        while (playableAreaWidth - x >= no_pieces_area_size) {
+        while (screenWidth - x >= no_pieces_area_size) {
             Tile t;
-            t.x = x + centerX;
-            t.y = y + centerY;
+            t.x = x; 
+            t.y = y;
             t.width = width;
             t.height = height;
             t.hit = false;
@@ -177,10 +178,10 @@ void SetPaddle(){
     Paddle *paddlePtr = &paddle;
     int width = 100;
     int height = 20;
-    int x = (playableAreaWidth/ 2) - (width / 2);
-    int y = playableAreaHeight - 50;
-    paddlePtr->x = x + centerX;
-    paddlePtr->y = y + centerY;
+    int x = (screenWidth/ 2) - (width / 2);
+    int y = screenHeight - 50;
+    paddlePtr->x = x;
+    paddlePtr->y = y;
     paddlePtr->width = width;
     paddlePtr->height = height;
 }
@@ -242,24 +243,23 @@ void DrawElementPaddle(){
 void ListenMouse(int mouseX){
     Paddle *paddlePtr = &paddle;
     Ball *ballPtr = &ball;
-    int playableAreaFinal = centerX + playableAreaWidth;
-    if (mouseX >= playableAreaFinal - paddlePtr->width) {
-        paddlePtr->x = playableAreaFinal - paddlePtr->width;
-        ShowCursor();
+    int endOfScreen = screenWidth - paddlePtr->width;
+    if (mouseX >= endOfScreen) {
+        printf("log 1\n");
+        printf("mouseX: %d\n", mouseX);
+        paddlePtr->x = endOfScreen;
         if (gameStarted == false) {
             ballPtr->x = paddlePtr->x + (paddlePtr->width/2) - ballPtr->radius;
         }
         return;
     }
-    if (mouseX <= centerX) {
-        ShowCursor();
-        paddlePtr->x = centerX;
+    if (mouseX <= 0) {
+        paddlePtr->x = 0;
         if (gameStarted == false) {
-            ballPtr->x = centerX + (paddlePtr->width/2) - ballPtr->radius;
+            ballPtr->x = (paddlePtr->width/2) - ballPtr->radius;
         }
         return;
     }
-    HideCursor();
     paddlePtr->x = mouseX;
     if (gameStarted == false) {
         ballPtr->x = mouseX + (paddlePtr->width/2) - ballPtr->radius;
@@ -272,7 +272,7 @@ void PowerMove() {
     for (size_t i = 0; i <= powerPtr->count; i++) {
         DroppedPower power = powerPtr->items[i];
         if (power.gone) continue;
-        if (power.y > playableAreaHeight) {
+        if (power.y > screenHeight) {
             power.gone = true;
             powerPtr->items[i] = power;
             continue;
@@ -287,25 +287,27 @@ void BallMove() {
     int y = ballPtr->y + (ballPtr->speedY*ballPtr->dy);
     int x = ballPtr->x + (ballPtr->speedX*ballPtr->dx);
     int d = ballPtr->radius*2;
-    int finalAreaH = playableAreaHeight + centerY;
-    int finalAreaW = playableAreaWidth + centerX;
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
-    if (y >= finalAreaH - d) {
+    
+    if (y >= screenHeight - d) {
         printf("game over\n");
         exit(1);
-    } if (y < centerY) {
-        ballPtr->y = centerY;
-        ballPtr->dy = ballPtr->dy * -1;
+    } 
+
+    if (y <= 0) {
+        ballPtr->y = 0;
+        reverse_direction_ball_y(ballPtr);  
     } else {
         ballPtr->y = y;
     }
 
-    if (x > (finalAreaW - d)) {
-        ballPtr->x = finalAreaW - d;
-        ballPtr->dx = ballPtr->dx * -1;
-    } else if (x < centerX) {
-        ballPtr->x = centerX;
-        ballPtr->dx = ballPtr->dx * -1;
+
+    if (x > (screenWidth - d)) {
+        ballPtr->x = screenWidth - d;
+        reverse_direction_ball_x(ballPtr);  
+    } else if (x <= 0){
+        ballPtr->x = 0;
+        reverse_direction_ball_x(ballPtr);  
     } else {
         ballPtr->x = x;
     }
@@ -487,6 +489,18 @@ void CheckCollision() {
 }
 
 
+void DrawBackgroundMenuTexture() {
+    if (bgMenuTexture.width == 0) {
+        bgMenuTexture = LoadTexture(TEXTURE_BG_MENU_SCREEN);
+        SetTextureFilter(bgMenuTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+    }
+
+    Vector2   pos    = { 0, 0 };
+    Rectangle source = { 0, 0, 1024, 1536 };
+    Rectangle dest = { 0, 0, screenWidth, screenHeight };
+    DrawTexturePro(bgMenuTexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
+}
+
 void DrawBackgroundTexture() {
     if (bgtexture.width == 0) {
         bgtexture = LoadTexture(TEXTURE_BG);
@@ -495,7 +509,7 @@ void DrawBackgroundTexture() {
 
     Vector2   pos    = { 0, 0 };
     Rectangle source = { 0, 0, 640, 320 };
-    Rectangle dest = { centerX, centerY, playableAreaWidth, playableAreaHeight };
+    Rectangle dest = { 0, 0, screenWidth, screenHeight };
     DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
 }
 
@@ -504,8 +518,9 @@ bool isFirstPaint = true;
 void DrawPhase() {
     if (isFirstPaint){
         texture = LoadTexture(TEXTURE_BREAKOUT);
+        printf("here\n");
         SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
-                                                            //
+
         powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
         SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
@@ -537,41 +552,94 @@ void DrawPhase() {
 }
 
 void DrawStartButton() {
-    Rectangle sourceStartButtonRegular = { 200, 381, 623, 148 };
-    Rectangle sourceStartButtonHover   = { 176, 649, 671, 150 };
-    Rectangle sourceStartButtonClicked = { 200, 926, 623, 148 };
+    Rectangle sourceStartButtonRegular = { 203, 97, 623, 148 };
+    Rectangle sourceStartButtonHover   = { 177, 308, 671, 150 };
 
-    Rectangle startButtonDest = { 0, 0, 200, 50 };
+    int buttonWidth = 200;
+    int buttonHeight = 50;
+    int x = (screenWidth / 2) - (buttonWidth/2);
+    int y = (screenHeight / 2) - (buttonHeight/2);
+    Rectangle startButtonDest = { x, y, buttonWidth, buttonHeight };
     Vector2 startButtonPos = { 0, 0 };
     Vector2 mousePos = GetMousePosition();
 
     if (CheckCollisionPointRec(mousePos, startButtonDest)) {
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            DrawTexturePro(button, sourceStartButtonClicked, startButtonDest, startButtonPos, 0.0, WHITE);
+            currentPhase = 1;
+            DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
         } else {
+            startButtonDest.width = 220;
+            startButtonDest.x = startButtonDest.x - 10;
             DrawTexturePro(button, sourceStartButtonHover, startButtonDest, startButtonPos, 0.0, WHITE);
         }
     } else {
         DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
     };
-
 }
 
+void DrawContinueButton() {
+    Rectangle sourceStartButtonRegular = { 203, 933, 623, 148 };
+    Rectangle sourceStartButtonHover   = { 176, 1126, 671, 150 };
+
+    int buttonWidth = 200;
+    int buttonHeight = 50;
+    int padding = 60;
+    int x = (screenWidth / 2) - (buttonWidth/2);
+    int y = ((screenHeight / 2) - (buttonHeight/2)) + padding;
+
+    Rectangle startButtonDest = { x, y, buttonWidth, buttonHeight };
+    Vector2 startButtonPos = { 0, 0 };
+    Vector2 mousePos = GetMousePosition();
+
+    if (CheckCollisionPointRec(mousePos, startButtonDest)) {
+        startButtonDest.width = 220;
+        startButtonDest.x = startButtonDest.x - 10;
+        DrawTexturePro(button, sourceStartButtonHover, startButtonDest, startButtonPos, 0.0, WHITE);
+    } else {
+        DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
+    };
+}
+
+void DrawQuitButton() {
+    Rectangle sourceQuitButtonRegular = { 203, 528, 623, 148 };
+    Rectangle sourceQuitButtonHover   = { 176, 720, 671, 150 };
+
+    int buttonWidth = 200;
+    int buttonHeight = 50;
+    int padding = 120;
+    int x = (screenWidth / 2) - (buttonWidth/2);
+    int y = ((screenHeight / 2) - (buttonHeight/2)) + padding;
+
+    Rectangle quitButtonDest = { x, y, buttonWidth, buttonHeight };
+    Vector2 quitButtonPos = { 0, 0 };
+    Vector2 mousePos = GetMousePosition();
+
+    if (CheckCollisionPointRec(mousePos, quitButtonDest)) {
+        quitButtonDest.width = 220;
+        quitButtonDest.x = quitButtonDest.x - 10;
+        DrawTexturePro(button, sourceQuitButtonHover, quitButtonDest, quitButtonPos, 0.0, WHITE);
+    } else {
+        DrawTexturePro(button, sourceQuitButtonRegular, quitButtonDest, quitButtonPos, 0.0, WHITE);
+    };
+}
+
+bool isFirstPaintMenu = true;
+
 void DrawMainMenu(){
-    if (isFirstPaint) {
+    if (isFirstPaintMenu) {
         button = LoadTexture(TEXTURE_START_BUTTON);
     }
 
+    DrawBackgroundMenuTexture();
     DrawStartButton();
+    DrawContinueButton();
+    DrawQuitButton();
     ClearBackground(GRAY);
-    isFirstPaint = false;
+    isFirstPaintMenu = false;
 }
 
 int main(){
-    InitWindow(playableAreaWidth, playableAreaHeight, "Tile Breaker");
-
-    centerX = (GetScreenWidth()/2)-(playableAreaWidth/2);
-    centerY = (GetScreenHeight()/2)-(playableAreaHeight/2);
+    InitWindow(screenWidth, screenHeight, "Tile Breaker");
 
     InitAudioDevice();
     Music music = LoadMusicStream(MUSIC_BG);
@@ -580,14 +648,13 @@ int main(){
 
     SetTargetFPS(60);
 
-    int currentPhase = 0;
     while(!WindowShouldClose()){
         BeginDrawing();
         if (currentPhase != 0) {
-            isFirstPaint = true;
             DrawPhase();
+        } else {
+            DrawMainMenu();
         }
-        DrawMainMenu();
         EndDrawing();
     }    
     CloseWindow();
