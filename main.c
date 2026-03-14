@@ -46,6 +46,7 @@ typedef struct {
 typedef struct {
     Tile *items;
     size_t count;
+    size_t hit_count;
     size_t capacity;
 } Tiles;
 
@@ -476,6 +477,11 @@ void CheckCollision() {
                 }
             }
             t.hit = true;
+            tiles.hit_count += 1;
+            if (tiles.hit_count == tiles.count) {
+                printf("you won\n");
+                exit(0);
+            }
             tiles.items[i] = t;
         }
     }
