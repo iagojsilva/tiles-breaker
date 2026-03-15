@@ -126,16 +126,18 @@ void drop_powers(Powers *ps, Tile t) {
 
 void SetTiles(){
     Tiles *tilesPtr = &tiles;
-    int no_pieces_area_size = 150;
-    int x = no_pieces_area_size;
+    int x = 0;
     int y = 80;
     int width = 65;
+    int qtd = screenWidth / width;
     int height = 25;
-    int tilesArea = screenHeight - 400;
+    int tilesArea = screenHeight - 200;
     int maxPowers = 5;
     int currentPowers = 0;
+
+    int rowCount = 0;
     while (height <= tilesArea - y){
-        while (screenWidth - x >= no_pieces_area_size) {
+        while (rowCount < qtd) {
             Tile t;
             t.x = x; 
             t.y = y;
@@ -153,9 +155,11 @@ void SetTiles(){
             }
             da_append(tilesPtr, t);
             x = x + width;
+            rowCount += 1;
         }
         y = y + height;
-        x = no_pieces_area_size;
+        x = 0;
+        rowCount = 0;
     }
     return;
 }
@@ -540,6 +544,10 @@ void DrawPhase() {
     // UpdateMusicStream(music);
     ClearBackground(GRAY);
     DrawBackgroundTexture();
+
+    Color color = { 0, 0, 0, 100};
+    Rectangle rec = {0, 0, screenWidth, screenHeight};
+    DrawRectangleRec(rec, color);
     DrawElementTiles();
     DrawElementPaddle();
     DrawElementBall();
@@ -637,6 +645,9 @@ void DrawMainMenu(){
     }
 
     DrawBackgroundMenuTexture();
+    Color color = { 0, 0, 0, 150};
+    Rectangle rec = {0, 0, screenWidth, screenHeight};
+    DrawRectangleRec(rec, color);
     DrawStartButton();
     DrawContinueButton();
     DrawQuitButton();
