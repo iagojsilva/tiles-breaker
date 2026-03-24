@@ -399,9 +399,14 @@ void CheckCollision() {
         HitDirection hit_direction = isTileCollision(*ballPtr, t);
 
         if (hit_direction != HIT_NONE && t.hit == false){
-             if (t.power != POWER_NONE) {
-                 drop_powers(powersPtr, t);
-            };
+
+            int r = rand() % 2;
+            int r1 = rand() % 2;
+            if (r == 0 && r1 == 1) {
+                t.power = POWER_PIERCING;
+                drop_powers(powersPtr, t);
+            }
+
             if (piercing == false) {
                 switch (hit_direction) {
                     case HIT_NONE:
