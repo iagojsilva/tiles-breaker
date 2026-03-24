@@ -51,15 +51,6 @@ void printTiles(Tiles ts) {
     }
 }
 
-#define da_append(ts, t)\
-    do { \
-        if (ts->count >= ts->capacity) {\
-            if (ts->capacity == 0) ts->capacity = 256;\
-            else ts->capacity *= 2;\
-            ts->items = realloc(ts->items, ts->capacity*sizeof(*ts->items));\
-        }\
-        ts->items[ts->count++] = t;\
-    } while(0);
 
 void drop_powers(Powers *ps, Tile t) {
     printf("dropping power\n");
