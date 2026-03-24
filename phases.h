@@ -58,4 +58,4 @@ typedef struct {
         ts->items[ts->count++] = t;\
     } while(0);
 
-int setPhase(Tiles *tiles);
+int SetPhase(Tiles *tiles);

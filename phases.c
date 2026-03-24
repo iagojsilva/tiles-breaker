@@ -42,7 +42,7 @@ void remove_char(char *str, int index) {
     }
 }
 
-int setPhase(Tiles *tiles) {
+int SetPhase(Tiles *tiles) {
     char *token, *string, *tofree;
     tofree = string = strdup(phase);
     assert(string != NULL);

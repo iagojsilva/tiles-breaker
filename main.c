@@ -439,8 +439,7 @@ void DrawPhase() {
         powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
         SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
-        // SetTiles();
-        setPhase(&tiles);
+        SetPhase(&tiles);
         SetPaddle();
         SetBall();
         HideCursor();
