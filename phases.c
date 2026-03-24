@@ -73,7 +73,6 @@ int SetPhase(Tiles *tiles) {
             t.hit = false;
 
             da_append(tiles, t);
-            printf("x: %d, y: %d, char: %c\n", x, y, token[i]);
         }
         count++;
     }
