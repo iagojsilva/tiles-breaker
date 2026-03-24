@@ -6,6 +6,8 @@
 #include "core.h"
 
 const char *MUSIC_BG = "assets/night_night.ogg";
+const char *TILE_HIT_SOUND = "assets/tile_hit.wav";
+const char *PADDLE_HIT_SOUND = "assets/paddle_hit.wav";
 const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
 const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
 const char *TEXTURE_BG = "assets/background.jpg";
@@ -23,6 +25,8 @@ bool isPhaseStart = true;
 int currentPhase = 0;
 bool piercing = false;
 
+Sound     tileHitSound;
+Sound     paddleHitSound;
 Texture2D texture;
 Texture2D bgtexture;
 Texture2D bgMenuTexture;
@@ -342,6 +346,7 @@ void CheckCollision() {
     Powers *powersPtr = &powers;
     // Check for collision with the paddle
     if (isPaddleCollision(*ballPtr, paddle)){
+        PlaySound(paddleHitSound);
         int paddleHit = (ballPtr->x + ballPtr->radius*2) - paddle.x;
         int delta = paddleHit - paddle.width/2;
         int isMiddleHit = (delta >= -10 && delta <= 10);
@@ -374,6 +379,7 @@ void CheckCollision() {
         HitDirection hit_direction = isTileCollision(*ballPtr, t);
 
         if (hit_direction != HIT_NONE && t.hit == false){
+            PlaySound(tileHitSound);
 
             int r = rand() % 2;
             int r1 = rand() % 2;
@@ -597,6 +603,13 @@ int main(){
 
     InitAudioDevice();
     Music music = LoadMusicStream(MUSIC_BG);
+
+    tileHitSound = LoadSoundFromWave(LoadWave(TILE_HIT_SOUND));
+    paddleHitSound = LoadSoundFromWave(LoadWave(PADDLE_HIT_SOUND));
+    SetSoundPitch(tileHitSound, .6);
+    SetSoundPitch(paddleHitSound, .9);
+    SetSoundVolume(tileHitSound, .3);
+    SetSoundVolume(paddleHitSound, .5);
     // SetMusicVolume(music, 1);
     // PlayMusicStream(music);
 
