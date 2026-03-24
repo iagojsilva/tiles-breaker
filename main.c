@@ -16,6 +16,7 @@ int screenWidth = 600;
 int screenHeight = 800;
 
 bool gameStarted = false;
+bool gameover = false;
 bool mainMenu = true;
 bool isFirstPaint = true;
 bool isPhaseStart = true;
@@ -188,6 +189,21 @@ void PowerMove() {
     }
 }
 
+void ResetPowers() {
+    piercing = false;
+    Powers resetPower = {0};
+    powers = resetPower;
+}
+
+void ResetToDefault() {
+    ResetPowers();
+
+    Tiles ts = {0};
+    tiles = ts;
+    isPhaseStart = true;
+    gameStarted = false;
+}
+
 void BallMove() {
     Ball *ballPtr = &ball;
     int y = ballPtr->y + (ballPtr->speedY*ballPtr->dy);
@@ -196,8 +212,7 @@ void BallMove() {
     // Making sure the ball does not go out of the playable area. Not even for 1 pixel.
     
     if (y >= screenHeight - d) {
-        printf("game over\n");
-        exit(1);
+        gameover = true;
     } 
 
     if (y <= 0) {
@@ -366,7 +381,6 @@ void CheckCollision() {
                 t.power = POWER_PIERCING;
                 drop_powers(powersPtr, t);
             }
-
             if (piercing == false) {
                 switch (hit_direction) {
                     case HIT_NONE:
@@ -425,17 +439,6 @@ void DrawBackgroundTexture() {
     DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
 }
 
-void ResetPowers() {
-    piercing = false;
-    Powers resetPower = {0};
-    powers = resetPower;
-}
-
-void ResetToDefault() {
-    ResetPowers();
-    isPhaseStart = true;
-    gameStarted = false;
-}
 
 void DrawPhase() {
     if (isFirstPaint){
@@ -444,16 +447,14 @@ void DrawPhase() {
 
         powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
         SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
-
-        HideCursor();
     }
 
     if (isPhaseStart) {
+        HideCursor();
         SetPhase(currentPhase, &tiles);
         SetPaddle();
         SetBall();
     }
-
 
     // UpdateMusicStream(music);
     ClearBackground(GRAY);
@@ -485,6 +486,14 @@ void DrawPhase() {
 
         return;
     }
+
+    if (gameover) {
+        gameover = false;
+        ResetToDefault();
+        ShowCursor();
+        mainMenu = true;
+        return;
+    }
     isFirstPaint = false;
     isPhaseStart = false;
 }
@@ -504,6 +513,7 @@ void DrawStartButton() {
     if (CheckCollisionPointRec(mousePos, startButtonDest)) {
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
             mainMenu = false;
+            currentPhase = 0;
             DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
         } else {
             startButtonDest.width = 220;
@@ -533,6 +543,9 @@ void DrawContinueButton() {
         startButtonDest.width = 220;
         startButtonDest.x = startButtonDest.x - 10;
         DrawTexturePro(button, sourceStartButtonHover, startButtonDest, startButtonPos, 0.0, WHITE);
+        if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
+            mainMenu = false;
+        }
     } else {
         DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
     };
