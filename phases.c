@@ -91,7 +91,6 @@ void remove_char(char *str, int index) {
 }
 
 int SetPhase(int currentPhase, Tiles *tiles) {
-    printf("currentPhase from phase.c: %d\n", currentPhase);
     char *token, *string, *tofree;
     char *phaseToSet = currentPhase == 1 ? phase : phase2;
     tofree = string = strdup(phaseToSet);

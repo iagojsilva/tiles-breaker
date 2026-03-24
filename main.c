@@ -152,8 +152,6 @@ void ListenMouse(int mouseX){
     Ball *ballPtr = &ball;
     int endOfScreen = screenWidth - paddlePtr->width;
     if (mouseX >= endOfScreen) {
-        printf("log 1\n");
-        printf("mouseX: %d\n", mouseX);
         paddlePtr->x = endOfScreen;
         if (gameStarted == false) {
             ballPtr->x = paddlePtr->x + (paddlePtr->width/2) - ballPtr->radius;
