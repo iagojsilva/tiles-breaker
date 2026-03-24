@@ -5,9 +5,12 @@
 run: main
 	./main
 
+phases: phases.c
+	gcc -o phases phases.c
+
 index: main.c
 	emcc -o ./web/index.html main.c -Os -Wall ./raylib-5.6-dev/lib/libraylib-wasm.a -I. -I./raylib-5.6-dev/include -L. -L./raylib-5.6-dev/lib -s USE_GLFW=3 -s ASYNCIFY --shell-file ./web/minshell.html -DPLATFORM_WEB --preload-file ./assets
 
-main: main.c
-	gcc -g -O0 main.c -I./raylib-5.6-dev/include -L./raylib-5.6-dev/lib  -framework OpenGL -framework Cocoa -framework IOKit -lraylib -lm -o main
+main: main.c phases.c
+	gcc -g -O0 main.c phases.c -I./raylib-5.6-dev/include -L./raylib-5.6-dev/lib  -framework OpenGL -framework Cocoa -framework IOKit -lraylib -lm -o main
 

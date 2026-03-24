@@ -3,57 +3,7 @@
 #include <unistd.h>
 #include <raylib.h>
 #include <assert.h>
-
-typedef enum {
-    HIT_NONE,
-    HIT_LEFT,
-    HIT_RIGHT,
-    HIT_TOP,
-    HIT_BOTTOM
-} HitDirection;
-
-typedef enum {
-    POWER_NONE,
-    POWER_PIERCING,
-} Power;
-
-typedef struct {
-    Power power;
-    bool gone;
-    int x;
-    int y;
-    int width;
-    int height;
-} DroppedPower;
-
-typedef struct {
-    DroppedPower *items;
-    size_t count;
-    size_t capacity;
-} Powers;
-
-typedef struct {
-    int radius, x, y, dy, dx;
-    float speedX, speedY;
-} Ball;
-
-typedef struct {
-    int x, y, width, height;
-    bool hit;
-    Power power;
-} Tile;
-
-typedef struct {
-    Tile *items;
-    size_t count;
-    size_t hit_count;
-    size_t capacity;
-} Tiles;
-
-typedef struct {
-    int x, y, width, height;
-} Paddle;
-
+#include "phases.h"
 
 const char *MUSIC_BG = "assets/night_night.ogg";
 const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
@@ -534,7 +484,8 @@ void DrawPhase() {
         powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
         SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
-        SetTiles();
+        // SetTiles();
+        setPhase(&tiles);
         SetPaddle();
         SetBall();
         HideCursor();
