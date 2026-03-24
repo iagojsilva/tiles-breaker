@@ -48,6 +48,13 @@ typedef struct {
     int x, y, width, height;
 } Paddle;
 
+
+typedef struct {
+    char **items;
+    size_t count;
+    size_t capacity;
+} Phases;
+
 #define da_append(ts, t)\
     do { \
         if (ts->count >= ts->capacity) {\

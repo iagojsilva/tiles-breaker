@@ -16,6 +16,7 @@ int screenWidth = 600;
 int screenHeight = 800;
 
 bool gameStarted = false;
+bool mainMenu = true;
 bool isFirstPaint = true;
 bool isPhaseStart = true;
 int currentPhase = 0;
@@ -502,7 +503,7 @@ void DrawStartButton() {
 
     if (CheckCollisionPointRec(mousePos, startButtonDest)) {
         if (IsMouseButtonDown(MOUSE_BUTTON_LEFT)) {
-            currentPhase = 1;
+            mainMenu = false;
             DrawTexturePro(button, sourceStartButtonRegular, startButtonDest, startButtonPos, 0.0, WHITE);
         } else {
             startButtonDest.width = 220;
@@ -590,7 +591,7 @@ int main(){
 
     while(!WindowShouldClose()){
         BeginDrawing();
-        if (currentPhase != 0) {
+        if (!mainMenu) {
             DrawPhase();
         } else {
             DrawMainMenu();

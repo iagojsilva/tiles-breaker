@@ -77,10 +77,12 @@ char *phase2 =
 "..........\n"
 "..........\n";
 
+
 int tileWidth = 60;
 int tileHeight = 25;
 
 char *phaseName;
+Phases phases = {0};
 
 void remove_char(char *str, int index) {
     int len = strlen(str);
@@ -91,9 +93,15 @@ void remove_char(char *str, int index) {
 }
 
 int SetPhase(int currentPhase, Tiles *tiles) {
+    Phases *phasesPtr = &phases;
+    if (phases.count == 0) {
+        da_append(phasesPtr, phase);
+        da_append(phasesPtr, phase2);
+    }
     char *token, *string, *tofree;
-    char *phaseToSet = currentPhase == 1 ? phase : phase2;
-    tofree = string = strdup(phaseToSet);
+
+    assert(currentPhase <= phases.count - 1);
+    tofree = string = strdup(phases.items[currentPhase]);
     assert(string != NULL);
 
     int count = 0;
