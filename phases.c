@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include "core.h"
 
-char *phaseb =
+char *phase =
 "[number 1]\n"
 "....##....\n"
 "...###....\n"
@@ -29,7 +29,7 @@ char *phaseb =
 "##########\n"
 "##########\n";
 
-char *phase =
+char *phaseb =
 "[number 1]\n"
 "..........\n"
 "..........\n"

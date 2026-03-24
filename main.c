@@ -443,6 +443,8 @@ void DrawPhase() {
 
         powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
         SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+
+        HideCursor();
     }
 
     if (isPhaseStart) {
@@ -585,7 +587,6 @@ int main(){
     // PlayMusicStream(music);
 
     SetTargetFPS(60);
-    HideCursor();
 
     while(!WindowShouldClose()){
         BeginDrawing();
