@@ -64,47 +64,6 @@ void drop_powers(Powers *ps, Tile t) {
     da_append(ps, power);
 }
 
-
-void SetTiles(){
-    Tiles *tilesPtr = &tiles;
-    int x = 0;
-    int y = 80;
-    int width = 65;
-    int qtd = screenWidth / width;
-    int height = 25;
-    int tilesArea = screenHeight - 200;
-    int maxPowers = 5;
-    int currentPowers = 0;
-
-    int rowCount = 0;
-    while (height <= tilesArea - y){
-        while (rowCount < qtd) {
-            Tile t;
-            t.x = x; 
-            t.y = y;
-            t.width = width;
-            t.height = height;
-            t.hit = false;
-
-            int r = rand() % 2;
-            int r1 = rand() % 2;
-            if (r == 0 && r1 == 1 && currentPowers < maxPowers) {
-                t.power = POWER_PIERCING;
-                currentPowers += 1;
-            } else {
-                t.power = POWER_NONE;
-            }
-            da_append(tilesPtr, t);
-            x = x + width;
-            rowCount += 1;
-        }
-        y = y + height;
-        x = 0;
-        rowCount = 0;
-    }
-    return;
-}
-
 void SetBall(){
     Ball *ballPtr = &ball;
     int radius = 8;
