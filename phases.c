@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <assert.h>
 #include <stdbool.h>
-#include "phases.h"
+#include "core.h"
 
 char *phase =
 "[number 1]\n"

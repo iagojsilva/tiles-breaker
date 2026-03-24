@@ -3,7 +3,7 @@
 #include <unistd.h>
 #include <raylib.h>
 #include <assert.h>
-#include "phases.h"
+#include "core.h"
 
 const char *MUSIC_BG = "assets/night_night.ogg";
 const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
