@@ -5,7 +5,7 @@
 #include <stdbool.h>
 #include "core.h"
 
-char *phase =
+char *phaseb =
 "[number 1]\n"
 "....##....\n"
 "...###....\n"
@@ -29,6 +29,54 @@ char *phase =
 "##########\n"
 "##########\n";
 
+char *phase =
+"[number 1]\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"..........\n"
+"....#.....\n";
+
+char *phase2 =
+"[number 2]\n"
+"..######..\n"
+".########.\n"
+"##......##\n"
+"........##\n"
+"........##\n"
+".......##.\n"
+"......##..\n"
+".....##...\n"
+"....##....\n"
+"...##.....\n"
+"..##......\n"
+".##.......\n"
+"##........\n"
+"##........\n"
+"##........\n"
+"##........\n"
+"##########\n"
+"##########\n"
+"##########\n"
+"..........\n"
+"..........\n";
+
 int tileWidth = 60;
 int tileHeight = 25;
 
@@ -42,9 +90,11 @@ void remove_char(char *str, int index) {
     }
 }
 
-int SetPhase(Tiles *tiles) {
+int SetPhase(int currentPhase, Tiles *tiles) {
+    printf("currentPhase from phase.c: %d\n", currentPhase);
     char *token, *string, *tofree;
-    tofree = string = strdup(phase);
+    char *phaseToSet = currentPhase == 1 ? phase : phase2;
+    tofree = string = strdup(phaseToSet);
     assert(string != NULL);
 
     int count = 0;

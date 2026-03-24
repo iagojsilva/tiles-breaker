@@ -16,6 +16,8 @@ int screenWidth = 600;
 int screenHeight = 800;
 
 bool gameStarted = false;
+bool isFirstPaint = true;
+bool isPhaseStart = true;
 int currentPhase = 0;
 bool piercing = false;
 
@@ -387,10 +389,6 @@ void CheckCollision() {
             }
             t.hit = true;
             tiles.hit_count += 1;
-            if (tiles.hit_count == tiles.count) {
-                printf("you won\n");
-                exit(0);
-            }
             tiles.items[i] = t;
         }
     }
@@ -428,21 +426,31 @@ void DrawBackgroundTexture() {
     DrawTexturePro(bgtexture, source, dest, pos, 0.0, ColorAlpha(WHITE, .9));
 }
 
-bool isFirstPaint = true;
+void ResetPowers() {
+    piercing = false;
+    Powers resetPower = {0};
+    powers = resetPower;
+}
+
+void ResetToDefault() {
+    ResetPowers();
+    isPhaseStart = true;
+    gameStarted = false;
+}
 
 void DrawPhase() {
     if (isFirstPaint){
         texture = LoadTexture(TEXTURE_BREAKOUT);
-        printf("here\n");
         SetTextureFilter(texture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
 
         powerTexture = LoadTexture(TEXTURE_POWERS_UPS);
         SetTextureFilter(powerTexture, TEXTURE_FILTER_BILINEAR); // Makes the texture smoother when upscaled
+    }
 
-        SetPhase(&tiles);
+    if (isPhaseStart) {
+        SetPhase(currentPhase, &tiles);
         SetPaddle();
         SetBall();
-        HideCursor();
     }
 
 
@@ -467,7 +475,17 @@ void DrawPhase() {
         PowerMove();
         CheckCollision();
     }
+
+    if (tiles.hit_count == tiles.count) {
+        printf("you won\n");
+        currentPhase += 1;
+        ResetToDefault();
+        // exit(0);
+
+        return;
+    }
     isFirstPaint = false;
+    isPhaseStart = false;
 }
 
 void DrawStartButton() {
@@ -569,6 +587,7 @@ int main(){
     // PlayMusicStream(music);
 
     SetTargetFPS(60);
+    HideCursor();
 
     while(!WindowShouldClose()){
         BeginDrawing();
