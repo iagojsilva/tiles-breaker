@@ -381,9 +381,8 @@ void CheckCollision() {
         if (hit_direction != HIT_NONE && t.hit == false){
             PlaySound(tileHitSound);
 
-            int r = rand() % 2;
-            int r1 = rand() % 2;
-            if (r == 0 && r1 == 1) {
+            int r = rand() % 6;
+            if (r == 0) {
                 t.power = POWER_PIERCING;
                 drop_powers(powersPtr, t);
             }
