@@ -304,8 +304,6 @@ int minp(int a, int b, int c, int d) {
 }
 
 HitDirection isTileCollision(Ball b, Tile t) {
-    int ballEdgeX = b.x;
-    int ballEdgeY = b.y;
     int closestX = clamp(b.x, t.x, t.x + t.width);
     int closestY = clamp(b.y, t.y, t.y + t.height);
     int dx = b.x - closestX;
