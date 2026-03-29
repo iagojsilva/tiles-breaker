@@ -22,7 +22,7 @@ bool gameover = false;
 bool mainMenu = true;
 bool isFirstPaint = true;
 bool isPhaseStart = true;
-int currentPhase = 0;
+size_t currentPhase = 0;
 bool piercing = false;
 
 Sound     tileHitSound;
