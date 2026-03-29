@@ -12,7 +12,7 @@ const char *TEXTURE_BREAKOUT = "assets/more_breakout_pieces.png";
 const char *TEXTURE_POWERS_UPS = "assets/breakout_custom.png";
 const char *TEXTURE_BG = "assets/background.jpg";
 const char *TEXTURE_BG_MENU_SCREEN = "assets/background-menu.png";
-const char *TEXTURE_START_BUTTON = "assets/buttons.png";
+const char *TEXTURE_START_BUTTON = "assets/buttonsv2.png"; // "assets/buttons.png";
 
 int screenWidth = 600;
 int screenHeight = 800;
