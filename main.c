@@ -598,6 +598,21 @@ void DrawMainMenu(){
 int main(){
     InitWindow(screenWidth, screenHeight, "Tile Breaker");
 
+    int currentMonitor = GetCurrentMonitor();
+    int monitorHeight = GetMonitorHeight(currentMonitor);
+    int monitorWidth = GetMonitorWidth(currentMonitor);
+    if (screenWidth > monitorWidth){
+        screenWidth = monitorWidth;
+    }
+    if (screenHeight > monitorHeight) {
+        screenHeight = monitorHeight;
+    }
+    printf("monitorWidth: %d\n", monitorWidth);
+    printf("monitorHeight: %d\n", monitorHeight);
+
+    CloseWindow();
+    InitWindow(screenWidth, screenHeight, "Tile Breaker");
+
     InitAudioDevice();
     Music music = LoadMusicStream(MUSIC_BG);
 

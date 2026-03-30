@@ -272,7 +272,8 @@ char *trim(char *s)
 }
 
 int SetPhase(size_t currentPhase, Tiles *tiles) {
-
+    tileWidth = screenWidth/10;
+    tileHeight = (screenHeight - 300) / 20;
     if (phases.count == 0) {
         Phases *phasesPtr = &phases;
         char *start = phasesStr;

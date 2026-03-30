@@ -1,3 +1,6 @@
+#ifndef CORE_H
+#define CORE_H
+
 typedef enum {
     HIT_NONE,
     HIT_LEFT,
@@ -66,3 +69,7 @@ typedef struct {
     } while(0);
 
 int SetPhase(size_t currentPhase, Tiles *tiles);
+
+extern int screenWidth;
+extern int screenHeight;
+#endif
