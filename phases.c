@@ -29,11 +29,6 @@ char phasesStr[] =
 "##......##\n"
 "##......##\n"
 "##......##\n"
-"##......##\n"
-"##......##\n"
-"##......##\n"
-"##......##\n"
-"##......##\n"
 ".########.\n"
 "..######..\n"
 "..........\n"
@@ -273,7 +268,11 @@ char *trim(char *s)
 
 int SetPhase(size_t currentPhase, Tiles *tiles) {
     tileWidth = screenWidth/10;
-    tileHeight = (screenHeight - 300) / 20;
+    tileHeight = ((screenHeight - 300) / 16) - 10;
+
+    // tileWidth = 30;
+    // tileHeight = 15;
+
     if (phases.count == 0) {
         Phases *phasesPtr = &phases;
         char *start = phasesStr;
@@ -313,7 +312,7 @@ int SetPhase(size_t currentPhase, Tiles *tiles) {
                 continue;
             }
             int x = i * tileWidth;
-            int y = count * tileHeight;
+            int y = count * tileHeight + 100;
 
             Tile t;
             t.x = x; 

@@ -14,8 +14,13 @@ const char *TEXTURE_BG = "assets/background.jpg";
 const char *TEXTURE_BG_MENU_SCREEN = "assets/background-menu.png";
 const char *TEXTURE_START_BUTTON = "assets/buttonsv2.png"; // "assets/buttons.png";
 
+// READMI 12
+// int screenWidth = 360;
+// int screenHeight = 820;
+
 int screenWidth = 600;
 int screenHeight = 800;
+
 
 bool gameStarted = false;
 bool gameover = false;
@@ -74,7 +79,7 @@ void drop_powers(Powers *ps, Tile t) {
 
 void SetBall(){
     Ball *ballPtr = &ball;
-    int radius = 8;
+    int radius = 6;
     int speed = 7;
     int x = paddle.x + paddle.width/2;
     int y = paddle.y - (radius * 2);
@@ -92,7 +97,7 @@ void SetPaddle(){
     int width = 100;
     int height = 20;
     int x = (screenWidth/ 2) - (width / 2);
-    int y = screenHeight - 50;
+    int y = screenHeight - 100;
     paddlePtr->x = x;
     paddlePtr->y = y;
     paddlePtr->width = width;
